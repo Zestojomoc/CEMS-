@@ -6,15 +6,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}CEMS{% endblock %} | College Event Management System</title>
     <meta name="description" content="{% block meta_desc %}College Event Management System - Browse and register for college events{% endblock %}">
-    <link rel="icon" type="image/png" href="{% static 'img/favicon.png' %}">
+    <link rel="icon" type="image/png" href="{% static 'img/favicon.png' %}?v={{ STATIC_VERSION }}">
     <link rel="preconnect" href="https://cdn.jsdelivr.net">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{% static 'css/tailwind.min.css' %}">
-    <link rel="stylesheet" href="{% static 'css/custom.css' %}">
+    <link rel="stylesheet" href="{% static 'css/tailwind.min.css' %}?v={{ STATIC_VERSION }}">
+    <link rel="stylesheet" href="{% static 'css/custom.css' %}?v={{ STATIC_VERSION }}">
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.8/dist/cdn.min.js"></script>
-    <script defer src="{% static 'js/ux.js' %}"></script>
+    <script defer src="{% static 'js/ux.js' %}?v={{ STATIC_VERSION }}"></script>
     {% block extra_head %}{% endblock %}
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
@@ -25,7 +25,7 @@
             <div class="flex justify-between h-16 items-center">
                 <!-- Logo -->
                 <a href="{% url 'events:home' %}" class="flex items-center gap-2.5 group">
-                    <img src="{% static 'img/urs-logo.png' %}" alt="University of Rizal System" width="32" height="40"
+                    <img src="{% static 'img/urs-logo.png' %}?v={{ STATIC_VERSION }}" alt="University of Rizal System" width="32" height="40"
                          class="h-10 w-auto object-contain drop-shadow-sm group-hover:scale-105 transition flex-shrink-0">
                     <div class="leading-tight">
                         <span class="text-xl font-bold tracking-tight bg-gradient-to-r from-blue-800 via-blue-600 to-sky-500 bg-clip-text text-transparent">CEMS</span>
@@ -109,7 +109,7 @@
                 <div>
                     <div class="flex items-center gap-3 mb-4">
                         <div class="p-1 bg-white/95 rounded-xl shadow-lg shadow-blue-950/40 flex-shrink-0">
-                            <img src="{% static 'img/urs-logo.png' %}" alt="University of Rizal System" width="32" height="40" class="h-10 w-auto object-contain" loading="lazy" decoding="async">
+                            <img src="{% static 'img/urs-logo.png' %}?v={{ STATIC_VERSION }}" alt="University of Rizal System" width="32" height="40" class="h-10 w-auto object-contain" loading="lazy" decoding="async">
                         </div>
                         <div class="leading-tight">
                             <span class="text-white font-bold text-lg tracking-tight block">CEMS</span>

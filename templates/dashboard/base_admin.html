@@ -5,15 +5,15 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}Dashboard{% endblock %} | CEMS Admin</title>
-    <link rel="icon" type="image/png" href="{% static 'img/favicon.png' %}">
+    <link rel="icon" type="image/png" href="{% static 'img/favicon.png' %}?v={{ STATIC_VERSION }}">
     <link rel="preconnect" href="https://cdn.jsdelivr.net">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{% static 'css/tailwind.min.css' %}">
-    <link rel="stylesheet" href="{% static 'css/custom.css' %}">
+    <link rel="stylesheet" href="{% static 'css/tailwind.min.css' %}?v={{ STATIC_VERSION }}">
+    <link rel="stylesheet" href="{% static 'css/custom.css' %}?v={{ STATIC_VERSION }}">
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.8/dist/cdn.min.js"></script>
-    <script defer src="{% static 'js/ux.js' %}"></script>
+    <script defer src="{% static 'js/ux.js' %}?v={{ STATIC_VERSION }}"></script>
     {% block extra_head %}{% endblock %}
 </head>
 <body class="bg-slate-50 text-slate-800" x-data="{ sidebarOpen: false }">
@@ -29,7 +29,7 @@
             <div class="px-5 py-5 border-b border-white/10">
                 <a href="{% url 'dashboard:index' %}" class="flex items-center gap-3 group">
                     <div class="p-1 bg-white/95 rounded-xl shadow-lg shadow-blue-950/60 group-hover:scale-105 transition flex-shrink-0">
-                        <img src="{% static 'img/urs-logo.png' %}" alt="University of Rizal System" width="32" height="40" class="h-10 w-auto object-contain">
+                        <img src="{% static 'img/urs-logo.png' %}?v={{ STATIC_VERSION }}" alt="University of Rizal System" width="32" height="40" class="h-10 w-auto object-contain">
                     </div>
                     <div class="min-w-0">
                         <span class="text-lg font-bold tracking-tight text-white block leading-tight">CEMS</span>
@@ -115,7 +115,7 @@
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
                     </button>
                     <div class="flex items-center gap-2.5">
-                        <img src="{% static 'img/urs-logo.png' %}" alt="URS" width="24" height="30" class="lg:hidden h-7 w-auto object-contain flex-shrink-0">
+                        <img src="{% static 'img/urs-logo.png' %}?v={{ STATIC_VERSION }}" alt="URS" width="24" height="30" class="lg:hidden h-7 w-auto object-contain flex-shrink-0">
                         <span class="hidden lg:inline-block w-1.5 h-6 rounded-full bg-gradient-to-b from-blue-600 to-sky-400"></span>
                         <h1 class="text-lg font-bold text-slate-900 tracking-tight">{% block page_title %}Dashboard{% endblock %}</h1>
                     </div>

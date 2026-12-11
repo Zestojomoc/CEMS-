@@ -1,6 +1,7 @@
 """
 Django settings for CEMS project.
 """
+import hashlib
 import importlib.util
 import os
 from pathlib import Path
@@ -77,6 +78,7 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
+                'cems.context_processors.static_version',
             ],
         },
     },
@@ -144,6 +146,30 @@ STATICFILES_DIRS = [BASE_DIR / 'static']
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 WHITENOISE_USE_FINDERS = True
 WHITENOISE_MAX_AGE = 3600
+
+
+def _compute_static_version(base_dir: Path) -> str:
+    """Compute a deterministic 10-char content hash over bundled static assets."""
+    hasher = hashlib.md5(usedforsecurity=False)
+    hashed_any = False
+    for rel_path in (
+        'static/css/tailwind.min.css',
+        'static/css/custom.css',
+        'static/js/ux.js',
+        'static/img/urs-logo.png',
+        'static/img/favicon.png',
+    ):
+        asset_path = base_dir / rel_path
+        if asset_path.is_file():
+            hasher.update(rel_path.encode('utf-8'))
+            hasher.update(asset_path.read_bytes())
+            hashed_any = True
+    if hashed_any:
+        return hasher.hexdigest()[:10]
+    return (os.environ.get('VERCEL_GIT_COMMIT_SHA') or 'dev')[:10]
+
+
+STATIC_VERSION = _compute_static_version(BASE_DIR)
 
 # Media files (QR codes, event images)
 MEDIA_URL = '/media/'
