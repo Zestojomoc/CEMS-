@@ -6,6 +6,7 @@
 
 html {
     scroll-behavior: smooth;
+    overflow-x: clip;
 }
 
 #upcoming-events {
@@ -16,6 +17,36 @@ body {
     font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    overflow-x: clip;
+}
+
+/* Mobile-safe Admin Sidebar (uses dynamic viewport height for iOS Safari bottom bar) */
+.admin-sidebar {
+    height: 100vh;
+    height: 100dvh;
+    max-height: 100vh;
+    max-height: 100dvh;
+}
+
+.admin-sidebar-footer {
+    padding-bottom: max(1rem, env(safe-area-inset-bottom));
+}
+
+/* Mobile-safe Modal Scrolling (prevents clipping when iOS keyboard is open) */
+.modal-panel {
+    max-height: calc(100vh - 2rem);
+    max-height: calc(100dvh - 2rem);
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+/* Prevent iOS Safari auto-zoom on form controls (<16px font-size triggers zoom) */
+@media (max-width: 767px) {
+    input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+    select,
+    textarea {
+        font-size: 16px !important;
+    }
 }
 
 .tabular-nums {

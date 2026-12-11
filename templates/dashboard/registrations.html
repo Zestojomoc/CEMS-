@@ -63,7 +63,7 @@
     {% if registrations %}
     <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
         <div class="overflow-x-auto">
-            <table class="w-full text-sm">
+            <table class="w-full min-w-[680px] text-sm">
                 <thead class="bg-slate-50/80 text-slate-500 uppercase text-xs tracking-wider border-b border-slate-200/70">
                     <tr>
                         <th class="px-5 py-3.5 text-left font-semibold">Student</th>
@@ -133,7 +133,7 @@
 
     <!-- Shared Delete Confirmation Modal -->
     <div x-show="deleteTarget" x-cloak class="fixed inset-0 z-[60] flex items-center justify-center bg-slate-950/50 backdrop-blur-sm p-4" x-transition @keydown.escape.window="deleteTarget = null">
-        <div class="bg-white rounded-2xl p-6 shadow-2xl border border-slate-200/80 max-w-sm w-full" @click.away="deleteTarget = null">
+        <div class="modal-panel bg-white rounded-2xl p-6 shadow-2xl border border-slate-200/80 max-w-sm w-full" @click.away="deleteTarget = null">
             <h3 class="text-lg font-bold text-slate-900 mb-2">Delete Registration?</h3>
             <p class="text-sm text-slate-500 mb-5">Remove "<strong class="text-slate-800" x-text="deleteTarget?.name"></strong>" from <span x-text="deleteTarget?.event"></span>?</p>
             <div class="flex gap-3">

@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>{% block title %}Dashboard{% endblock %} | CEMS Admin</title>
     <link rel="icon" type="image/png" href="{% static 'img/favicon.png' %}?v={{ STATIC_VERSION }}">
     <link rel="preconnect" href="https://cdn.jsdelivr.net">
@@ -16,7 +16,7 @@
     <script defer src="{% static 'js/ux.js' %}?v={{ STATIC_VERSION }}"></script>
     {% block extra_head %}{% endblock %}
 </head>
-<body class="bg-slate-50 text-slate-800" x-data="{ sidebarOpen: false }">
+<body class="bg-slate-50 text-slate-800" x-data="{ sidebarOpen: false }" :class="{ 'overflow-hidden lg:overflow-auto': sidebarOpen }" @keydown.escape.window="sidebarOpen = false">
 
     <div class="flex min-h-screen">
         <!-- Sidebar Overlay (mobile) -->
@@ -24,10 +24,10 @@
 
         <!-- Sidebar -->
         <aside :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'"
-               class="fixed lg:static lg:translate-x-0 z-50 w-64 min-h-screen bg-gradient-to-b from-slate-950 via-slate-900 to-blue-950 text-white transition-transform duration-300 ease-in-out flex flex-col border-r border-slate-800/80 shadow-xl">
-            <!-- Logo -->
-            <div class="px-5 py-5 border-b border-white/10">
-                <a href="{% url 'dashboard:index' %}" class="flex items-center gap-3 group">
+               class="fixed inset-y-0 left-0 lg:sticky lg:top-0 lg:translate-x-0 z-50 w-72 max-w-[85vw] lg:w-64 admin-sidebar bg-gradient-to-b from-slate-950 via-slate-900 to-blue-950 text-white transition-transform duration-300 ease-in-out flex flex-col border-r border-slate-800/80 shadow-xl">
+            <!-- Logo & Mobile Close -->
+            <div class="px-5 py-4 border-b border-white/10 flex-shrink-0 flex items-center justify-between gap-2">
+                <a href="{% url 'dashboard:index' %}" class="flex items-center gap-3 group min-w-0">
                     <div class="p-1 bg-white/95 rounded-xl shadow-lg shadow-blue-950/60 group-hover:scale-105 transition flex-shrink-0">
                         <img src="{% static 'img/urs-logo.png' %}?v={{ STATIC_VERSION }}" alt="University of Rizal System" width="32" height="40" class="h-10 w-auto object-contain">
                     </div>
@@ -36,10 +36,14 @@
                         <span class="block text-[10px] font-semibold text-sky-300/85 uppercase tracking-wider truncate">URS Admin Panel</span>
                     </div>
                 </a>
+                <button type="button" @click="sidebarOpen = false" aria-label="Close sidebar"
+                        class="lg:hidden min-h-[40px] min-w-[40px] rounded-xl text-slate-300 hover:text-white hover:bg-white/10 flex items-center justify-center transition flex-shrink-0">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
             </div>
 
-            <!-- Navigation -->
-            <nav class="flex-1 px-3.5 py-5 space-y-1 overflow-y-auto">
+            <!-- Navigation (scrolls internally inside bounded 100dvh sidebar) -->
+            <nav class="flex-1 min-h-0 px-3.5 py-4 space-y-1 overflow-y-auto overscroll-contain">
                 <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 px-3 mb-2">Overview</p>
                 <a href="{% url 'dashboard:index' %}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition
                     {% if request.resolver_match.url_name == 'index' %}bg-gradient-to-r from-blue-600 to-sky-500 text-white shadow-lg shadow-blue-950/50{% else %}text-slate-300 hover:bg-white/5 hover:text-white{% endif %}">
@@ -82,10 +86,10 @@
                 </a>
             </nav>
 
-            <!-- User / Logout -->
-            <div class="px-3.5 py-4 border-t border-white/10 bg-slate-950/40">
-                <div class="flex items-center gap-3 px-3 py-2 mb-1">
-                    <div class="w-9 h-9 bg-gradient-to-br from-blue-500 to-sky-400 rounded-full flex items-center justify-center text-sm font-bold shadow-md">
+            <!-- User / Logout (pinned inside visible viewport with iOS safe-area padding) -->
+            <div class="px-3.5 pt-3.5 flex-shrink-0 border-t border-white/10 bg-slate-950/60 admin-sidebar-footer">
+                <div class="flex items-center gap-3 px-2.5 py-1.5 mb-2">
+                    <div class="w-9 h-9 bg-gradient-to-br from-blue-500 to-sky-400 rounded-full flex items-center justify-center text-sm font-bold shadow-md flex-shrink-0">
                         {{ request.user.username|first|upper }}
                     </div>
                     <div class="flex-1 min-w-0">
@@ -93,14 +97,14 @@
                         <p class="text-xs text-sky-300/70">Administrator</p>
                     </div>
                 </div>
-                <div class="grid grid-cols-2 gap-1.5 mt-2">
-                    <a href="{% url 'events:home' %}" class="flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-xl text-xs font-medium text-slate-300 bg-white/5 hover:text-sky-300 hover:bg-white/10 transition">
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+                <div class="grid grid-cols-2 gap-2">
+                    <a href="{% url 'events:home' %}" class="min-h-[44px] flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-200 bg-white/10 hover:text-sky-300 hover:bg-white/15 transition">
+                        <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
                         View Site
                     </a>
-                    <a href="{% url 'accounts:logout' %}" class="flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-xl text-xs font-medium text-slate-300 bg-white/5 hover:text-rose-400 hover:bg-rose-500/10 transition">
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
-                        Logout
+                    <a href="{% url 'accounts:logout' %}" class="min-h-[44px] flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-semibold text-rose-300 bg-rose-500/15 hover:text-rose-200 hover:bg-rose-500/25 transition">
+                        <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+                        Log Out
                     </a>
                 </div>
             </div>
@@ -109,25 +113,26 @@
         <!-- Main Content -->
         <div class="flex-1 flex flex-col min-w-0">
             <!-- Top Bar -->
-            <header class="glass-nav border-b border-slate-200/80 px-4 sm:px-6 py-3.5 flex items-center justify-between sticky top-0 z-30 shadow-sm shadow-slate-900/5">
-                <div class="flex items-center gap-3">
-                    <button type="button" @click="sidebarOpen = !sidebarOpen" aria-label="Toggle sidebar" class="lg:hidden p-2 rounded-xl text-slate-600 hover:bg-slate-100 transition">
+            <header class="glass-nav border-b border-slate-200/80 px-3.5 sm:px-6 py-3 flex items-center justify-between gap-2 sticky top-0 z-30 shadow-sm shadow-slate-900/5">
+                <div class="flex items-center gap-2.5 min-w-0 flex-1">
+                    <button type="button" @click="sidebarOpen = !sidebarOpen" aria-label="Toggle sidebar" class="lg:hidden min-h-[44px] min-w-[44px] -ml-1.5 rounded-xl text-slate-600 hover:bg-slate-100 flex items-center justify-center transition flex-shrink-0">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
                     </button>
-                    <div class="flex items-center gap-2.5">
+                    <div class="flex items-center gap-2 min-w-0">
                         <img src="{% static 'img/urs-logo.png' %}?v={{ STATIC_VERSION }}" alt="URS" width="24" height="30" class="lg:hidden h-7 w-auto object-contain flex-shrink-0">
-                        <span class="hidden lg:inline-block w-1.5 h-6 rounded-full bg-gradient-to-b from-blue-600 to-sky-400"></span>
-                        <h1 class="text-lg font-bold text-slate-900 tracking-tight">{% block page_title %}Dashboard{% endblock %}</h1>
+                        <span class="hidden lg:inline-block w-1.5 h-6 rounded-full bg-gradient-to-b from-blue-600 to-sky-400 flex-shrink-0"></span>
+                        <h1 class="text-base sm:text-lg font-bold text-slate-900 tracking-tight truncate">{% block page_title %}Dashboard{% endblock %}</h1>
                     </div>
                 </div>
-                <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-blue-50 text-blue-700 text-xs font-semibold border border-blue-100">
-                    <svg class="w-3.5 h-3.5 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-                    {% now "F d, Y" %}
+                <div class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full bg-blue-50 text-blue-700 text-xs font-semibold border border-blue-100 flex-shrink-0 whitespace-nowrap">
+                    <svg class="w-3.5 h-3.5 text-blue-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                    <span class="sm:hidden">{% now "M d" %}</span>
+                    <span class="hidden sm:inline">{% now "F d, Y" %}</span>
                 </div>
             </header>
 
             <!-- Page Content -->
-            <main class="flex-1 p-4 sm:p-6 lg:p-7 overflow-y-auto">
+            <main class="flex-1 min-w-0 p-4 sm:p-6 lg:p-7">
                 {% if messages %}
                 <div class="mb-5">
                     {% for message in messages %}

@@ -102,8 +102,8 @@
 
     <!-- Hoisted Add / Edit Department Modal -->
     <div x-show="modalOpen" x-cloak class="fixed inset-0 z-[60] flex items-center justify-center bg-slate-950/50 backdrop-blur-sm p-4" x-transition @keydown.escape.window="modalOpen = false">
-        <div class="bg-white rounded-2xl shadow-2xl border border-slate-200/80 max-w-md w-full overflow-hidden" @click.away="modalOpen = false">
-            <div class="bg-gradient-to-r from-blue-700 to-sky-500 px-6 py-4 text-white flex items-center justify-between">
+        <div class="modal-panel bg-white rounded-2xl shadow-2xl border border-slate-200/80 max-w-md w-full" @click.away="modalOpen = false">
+            <div class="bg-gradient-to-r from-blue-700 to-sky-500 px-6 py-4 rounded-t-2xl text-white flex items-center justify-between">
                 <h3 class="text-base font-bold" x-text="modalMode === 'edit' ? 'Edit Department' : 'Add Department'">Add Department</h3>
                 <button type="button" @click="modalOpen = false" class="text-white/80 hover:text-white transition">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
@@ -150,7 +150,7 @@
 
     <!-- Hoisted Delete Confirmation Modal -->
     <div x-show="deleteTarget" x-cloak class="fixed inset-0 z-[60] flex items-center justify-center bg-slate-950/50 backdrop-blur-sm p-4" x-transition @keydown.escape.window="deleteTarget = null">
-        <div class="bg-white rounded-2xl p-6 shadow-2xl border border-slate-200/80 max-w-sm w-full" @click.away="deleteTarget = null">
+        <div class="modal-panel bg-white rounded-2xl p-6 shadow-2xl border border-slate-200/80 max-w-sm w-full" @click.away="deleteTarget = null">
             <div class="w-11 h-11 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center mb-4">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
             </div>

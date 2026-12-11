@@ -5,15 +5,15 @@
         <span class="font-semibold text-slate-900">{{ page_obj.paginator.num_pages }}</span>
         <span class="text-slate-400">({{ page_obj.paginator.count }} total)</span>
     </p>
-    <div class="flex items-center gap-2">
+    <div class="flex items-center justify-between sm:justify-end gap-2 w-full sm:w-auto">
         {% if page_obj.has_previous %}
         <a href="?{% for key, val in request.GET.items %}{% if key != 'page' and val %}{{ key|urlencode }}={{ val|urlencode }}&{% endif %}{% endfor %}page={{ page_obj.previous_page_number }}"
-           class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-blue-50 hover:border-blue-200 hover:text-blue-700 transition">
+           class="flex-1 sm:flex-none justify-center inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-sm font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-blue-50 hover:border-blue-200 hover:text-blue-700 transition">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
             Previous
         </a>
         {% else %}
-        <span class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-semibold bg-slate-50 border border-slate-100 text-slate-300 cursor-not-allowed">
+        <span class="flex-1 sm:flex-none justify-center inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-sm font-semibold bg-slate-50 border border-slate-100 text-slate-300 cursor-not-allowed">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
             Previous
         </span>
@@ -21,12 +21,12 @@
 
         {% if page_obj.has_next %}
         <a href="?{% for key, val in request.GET.items %}{% if key != 'page' and val %}{{ key|urlencode }}={{ val|urlencode }}&{% endif %}{% endfor %}page={{ page_obj.next_page_number }}"
-           class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-blue-50 hover:border-blue-200 hover:text-blue-700 transition">
+           class="flex-1 sm:flex-none justify-center inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-sm font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-blue-50 hover:border-blue-200 hover:text-blue-700 transition">
             Next
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
         </a>
         {% else %}
-        <span class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-semibold bg-slate-50 border border-slate-100 text-slate-300 cursor-not-allowed">
+        <span class="flex-1 sm:flex-none justify-center inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-sm font-semibold bg-slate-50 border border-slate-100 text-slate-300 cursor-not-allowed">
             Next
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
         </span>

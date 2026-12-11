@@ -26,7 +26,7 @@
                     </div>
                     <button type="button" @click="checkIn()" :disabled="loading"
                             :class="loading ? 'opacity-75 cursor-wait' : ''"
-                            class="w-full mt-3 py-2.5 bg-gradient-to-r from-blue-700 to-blue-600 text-white rounded-xl hover:from-blue-800 hover:to-blue-700 font-semibold transition text-sm shadow-sm inline-flex items-center justify-center gap-2">
+                            class="w-full min-h-[44px] mt-3 py-2.5 bg-gradient-to-r from-blue-700 to-blue-600 text-white rounded-xl hover:from-blue-800 hover:to-blue-700 font-semibold transition text-sm shadow-sm inline-flex items-center justify-center gap-2">
                         <span x-show="loading" x-cloak class="cems-spinner" aria-hidden="true"></span>
                         <span x-text="loading ? 'Checking in...' : 'Check In'">Check In</span>
                     </button>
@@ -62,7 +62,7 @@
                     </span>
                 </div>
                 <div class="overflow-x-auto">
-                    <table class="w-full text-sm">
+                    <table class="w-full min-w-[540px] text-sm">
                         <thead class="bg-slate-50/80 text-slate-500 uppercase text-xs tracking-wider border-b border-slate-200/70">
                             <tr>
                                 <th class="px-5 py-3.5 text-left font-semibold">Name</th>
