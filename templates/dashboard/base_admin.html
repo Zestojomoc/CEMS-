@@ -5,6 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}Dashboard{% endblock %} | CEMS Admin</title>
+    <link rel="icon" type="image/png" href="{% static 'img/favicon.png' %}">
     <link rel="preconnect" href="https://cdn.jsdelivr.net">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -15,116 +16,129 @@
     <script defer src="{% static 'js/ux.js' %}"></script>
     {% block extra_head %}{% endblock %}
 </head>
-<body class="bg-gray-50 text-gray-800" x-data="{ sidebarOpen: false }">
+<body class="bg-slate-50 text-slate-800" x-data="{ sidebarOpen: false }">
 
     <div class="flex min-h-screen">
         <!-- Sidebar Overlay (mobile) -->
-        <div x-show="sidebarOpen" x-cloak @click="sidebarOpen = false" class="fixed inset-0 bg-black/40 z-40 lg:hidden" x-transition.opacity></div>
+        <div x-show="sidebarOpen" x-cloak @click="sidebarOpen = false" class="fixed inset-0 bg-slate-950/50 backdrop-blur-sm z-40 lg:hidden" x-transition.opacity></div>
 
         <!-- Sidebar -->
         <aside :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'"
-               class="fixed lg:static lg:translate-x-0 z-50 w-64 min-h-screen bg-gradient-to-b from-gray-900 via-gray-900 to-gray-800 text-white transition-transform duration-300 ease-in-out flex flex-col">
+               class="fixed lg:static lg:translate-x-0 z-50 w-64 min-h-screen bg-gradient-to-b from-slate-950 via-slate-900 to-blue-950 text-white transition-transform duration-300 ease-in-out flex flex-col border-r border-slate-800/80 shadow-xl">
             <!-- Logo -->
-            <div class="px-6 py-5 border-b border-gray-700/50">
-                <a href="{% url 'dashboard:index' %}" class="flex items-center gap-3">
-                    <div class="w-9 h-9 bg-blue-600 rounded-xl flex items-center justify-center shadow-lg">
-                        <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+            <div class="px-5 py-5 border-b border-white/10">
+                <a href="{% url 'dashboard:index' %}" class="flex items-center gap-3 group">
+                    <div class="p-1 bg-white/95 rounded-xl shadow-lg shadow-blue-950/60 group-hover:scale-105 transition flex-shrink-0">
+                        <img src="{% static 'img/urs-logo.png' %}" alt="University of Rizal System" width="32" height="40" class="h-10 w-auto object-contain">
                     </div>
-                    <div>
-                        <span class="text-lg font-bold">CEMS</span>
-                        <span class="block text-xs text-gray-400">Admin Panel</span>
+                    <div class="min-w-0">
+                        <span class="text-lg font-bold tracking-tight text-white block leading-tight">CEMS</span>
+                        <span class="block text-[10px] font-semibold text-sky-300/85 uppercase tracking-wider truncate">URS Admin Panel</span>
                     </div>
                 </a>
             </div>
 
             <!-- Navigation -->
-            <nav class="flex-1 px-4 py-4 space-y-1 overflow-y-auto">
-                <p class="text-xs font-semibold uppercase tracking-wider text-gray-500 px-3 mb-2">Overview</p>
-                <a href="{% url 'dashboard:index' %}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition
-                    {% if request.resolver_match.url_name == 'index' %}bg-blue-600 text-white{% else %}text-gray-300 hover:bg-gray-800 hover:text-white{% endif %}">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+            <nav class="flex-1 px-3.5 py-5 space-y-1 overflow-y-auto">
+                <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 px-3 mb-2">Overview</p>
+                <a href="{% url 'dashboard:index' %}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition
+                    {% if request.resolver_match.url_name == 'index' %}bg-gradient-to-r from-blue-600 to-sky-500 text-white shadow-lg shadow-blue-950/50{% else %}text-slate-300 hover:bg-white/5 hover:text-white{% endif %}">
+                    <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
                     Dashboard
                 </a>
 
-                <p class="text-xs font-semibold uppercase tracking-wider text-gray-500 px-3 mt-5 mb-2">Management</p>
-                <a href="{% url 'dashboard:manage_events' %}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition
-                    {% if 'event' in request.resolver_match.url_name and request.resolver_match.url_name != 'index' %}bg-blue-600 text-white{% else %}text-gray-300 hover:bg-gray-800 hover:text-white{% endif %}">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 px-3 mt-5 mb-2">Management</p>
+                <a href="{% url 'dashboard:manage_events' %}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition
+                    {% if 'event' in request.resolver_match.url_name and request.resolver_match.url_name != 'index' %}bg-gradient-to-r from-blue-600 to-sky-500 text-white shadow-lg shadow-blue-950/50{% else %}text-slate-300 hover:bg-white/5 hover:text-white{% endif %}">
+                    <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
                     Events
                 </a>
-                <a href="{% url 'dashboard:registrations' %}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition
-                    {% if request.resolver_match.url_name == 'registrations' %}bg-blue-600 text-white{% else %}text-gray-300 hover:bg-gray-800 hover:text-white{% endif %}">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+                <a href="{% url 'dashboard:departments' %}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition
+                    {% if request.resolver_match.url_name == 'departments' %}bg-gradient-to-r from-blue-600 to-sky-500 text-white shadow-lg shadow-blue-950/50{% else %}text-slate-300 hover:bg-white/5 hover:text-white{% endif %}">
+                    <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+                    Departments
+                </a>
+                <a href="{% url 'dashboard:registrations' %}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition
+                    {% if request.resolver_match.url_name == 'registrations' %}bg-gradient-to-r from-blue-600 to-sky-500 text-white shadow-lg shadow-blue-950/50{% else %}text-slate-300 hover:bg-white/5 hover:text-white{% endif %}">
+                    <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
                     Registrations
                 </a>
-                <a href="{% url 'dashboard:attendance' %}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition
-                    {% if request.resolver_match.url_name == 'attendance' %}bg-blue-600 text-white{% else %}text-gray-300 hover:bg-gray-800 hover:text-white{% endif %}">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                <a href="{% url 'dashboard:attendance' %}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition
+                    {% if request.resolver_match.url_name == 'attendance' %}bg-gradient-to-r from-blue-600 to-sky-500 text-white shadow-lg shadow-blue-950/50{% else %}text-slate-300 hover:bg-white/5 hover:text-white{% endif %}">
+                    <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                     Attendance
                 </a>
 
-                <p class="text-xs font-semibold uppercase tracking-wider text-gray-500 px-3 mt-5 mb-2">Insights</p>
-                <a href="{% url 'dashboard:analytics' %}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition
-                    {% if request.resolver_match.url_name == 'analytics' %}bg-blue-600 text-white{% else %}text-gray-300 hover:bg-gray-800 hover:text-white{% endif %}">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+                <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 px-3 mt-5 mb-2">Insights</p>
+                <a href="{% url 'dashboard:analytics' %}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition
+                    {% if request.resolver_match.url_name == 'analytics' %}bg-gradient-to-r from-blue-600 to-sky-500 text-white shadow-lg shadow-blue-950/50{% else %}text-slate-300 hover:bg-white/5 hover:text-white{% endif %}">
+                    <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
                     Analytics
                 </a>
-                <a href="{% url 'dashboard:announcements' %}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition
-                    {% if request.resolver_match.url_name == 'announcements' %}bg-blue-600 text-white{% else %}text-gray-300 hover:bg-gray-800 hover:text-white{% endif %}">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z"/></svg>
+                <a href="{% url 'dashboard:announcements' %}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition
+                    {% if request.resolver_match.url_name == 'announcements' %}bg-gradient-to-r from-blue-600 to-sky-500 text-white shadow-lg shadow-blue-950/50{% else %}text-slate-300 hover:bg-white/5 hover:text-white{% endif %}">
+                    <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z"/></svg>
                     Announcements
                 </a>
             </nav>
 
             <!-- User / Logout -->
-            <div class="px-4 py-4 border-t border-gray-700/50">
-                <div class="flex items-center gap-3 px-3 py-2">
-                    <div class="w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center text-sm font-bold">
+            <div class="px-3.5 py-4 border-t border-white/10 bg-slate-950/40">
+                <div class="flex items-center gap-3 px-3 py-2 mb-1">
+                    <div class="w-9 h-9 bg-gradient-to-br from-blue-500 to-sky-400 rounded-full flex items-center justify-center text-sm font-bold shadow-md">
                         {{ request.user.username|first|upper }}
                     </div>
                     <div class="flex-1 min-w-0">
-                        <p class="text-sm font-medium truncate">{{ request.user.get_full_name|default:request.user.username }}</p>
-                        <p class="text-xs text-gray-400">Administrator</p>
+                        <p class="text-sm font-semibold text-white truncate">{{ request.user.get_full_name|default:request.user.username }}</p>
+                        <p class="text-xs text-sky-300/70">Administrator</p>
                     </div>
                 </div>
-                <a href="{% url 'accounts:logout' %}" class="flex items-center gap-3 px-3 py-2 mt-1 rounded-xl text-sm text-gray-400 hover:text-red-400 hover:bg-gray-800 transition">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
-                    Logout
-                </a>
-                <a href="{% url 'events:home' %}" class="flex items-center gap-3 px-3 py-2 rounded-xl text-sm text-gray-400 hover:text-blue-400 hover:bg-gray-800 transition">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
-                    View Site
-                </a>
+                <div class="grid grid-cols-2 gap-1.5 mt-2">
+                    <a href="{% url 'events:home' %}" class="flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-xl text-xs font-medium text-slate-300 bg-white/5 hover:text-sky-300 hover:bg-white/10 transition">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+                        View Site
+                    </a>
+                    <a href="{% url 'accounts:logout' %}" class="flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-xl text-xs font-medium text-slate-300 bg-white/5 hover:text-rose-400 hover:bg-rose-500/10 transition">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+                        Logout
+                    </a>
+                </div>
             </div>
         </aside>
 
         <!-- Main Content -->
         <div class="flex-1 flex flex-col min-w-0">
             <!-- Top Bar -->
-            <header class="bg-white border-b border-gray-200 px-4 sm:px-6 py-3 flex items-center justify-between sticky top-0 z-30 shadow-sm">
+            <header class="glass-nav border-b border-slate-200/80 px-4 sm:px-6 py-3.5 flex items-center justify-between sticky top-0 z-30 shadow-sm shadow-slate-900/5">
                 <div class="flex items-center gap-3">
-                    <button @click="sidebarOpen = !sidebarOpen" class="lg:hidden p-2 rounded-lg hover:bg-gray-100 transition">
-                        <svg class="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+                    <button type="button" @click="sidebarOpen = !sidebarOpen" aria-label="Toggle sidebar" class="lg:hidden p-2 rounded-xl text-slate-600 hover:bg-slate-100 transition">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
                     </button>
-                    <h1 class="text-lg font-semibold text-gray-800">{% block page_title %}Dashboard{% endblock %}</h1>
+                    <div class="flex items-center gap-2.5">
+                        <img src="{% static 'img/urs-logo.png' %}" alt="URS" width="24" height="30" class="lg:hidden h-7 w-auto object-contain flex-shrink-0">
+                        <span class="hidden lg:inline-block w-1.5 h-6 rounded-full bg-gradient-to-b from-blue-600 to-sky-400"></span>
+                        <h1 class="text-lg font-bold text-slate-900 tracking-tight">{% block page_title %}Dashboard{% endblock %}</h1>
+                    </div>
                 </div>
-                <div class="text-sm text-gray-400">
+                <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-blue-50 text-blue-700 text-xs font-semibold border border-blue-100">
+                    <svg class="w-3.5 h-3.5 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
                     {% now "F d, Y" %}
                 </div>
             </header>
 
             <!-- Page Content -->
-            <main class="flex-1 p-4 sm:p-6 overflow-y-auto">
+            <main class="flex-1 p-4 sm:p-6 lg:p-7 overflow-y-auto">
                 {% if messages %}
-                <div class="mb-4">
+                <div class="mb-5">
                     {% for message in messages %}
                     <div x-data="{ show: true }" x-show="show" x-transition
-                         class="mb-2 px-4 py-3 rounded-lg flex items-center justify-between text-sm
-                                {% if message.tags == 'success' %}bg-blue-50 text-blue-800 border border-blue-200
-                                {% elif message.tags == 'error' %}bg-red-50 text-red-800 border border-red-200
-                                {% else %}bg-sky-50 text-sky-800 border border-sky-200{% endif %}">
+                         class="mb-2.5 px-4 py-3 rounded-xl flex items-center justify-between text-sm font-medium shadow-sm
+                                {% if message.tags == 'success' %}bg-blue-50 text-blue-900 border border-blue-200
+                                {% elif message.tags == 'error' %}bg-rose-50 text-rose-900 border border-rose-200
+                                {% elif message.tags == 'warning' %}bg-amber-50 text-amber-900 border border-amber-200
+                                {% else %}bg-sky-50 text-sky-900 border border-sky-200{% endif %}">
                         <span>{{ message }}</span>
-                        <button @click="show = false" class="opacity-60 hover:opacity-100"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg></button>
+                        <button type="button" @click="show = false" class="ml-4 opacity-60 hover:opacity-100 transition"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg></button>
                     </div>
                     {% endfor %}
                 </div>

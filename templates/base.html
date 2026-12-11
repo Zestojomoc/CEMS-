@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}CEMS{% endblock %} | College Event Management System</title>
     <meta name="description" content="{% block meta_desc %}College Event Management System - Browse and register for college events{% endblock %}">
+    <link rel="icon" type="image/png" href="{% static 'img/favicon.png' %}">
     <link rel="preconnect" href="https://cdn.jsdelivr.net">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -16,30 +17,42 @@
     <script defer src="{% static 'js/ux.js' %}"></script>
     {% block extra_head %}{% endblock %}
 </head>
-<body class="bg-gray-50 text-gray-800 min-h-screen flex flex-col">
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
 
     <!-- Navbar -->
-    <nav class="sticky top-0 z-50 bg-white/80 backdrop-blur-lg border-b border-gray-200 shadow-sm" x-data="{ open: false }">
+    <nav class="sticky top-0 z-50 glass-nav border-b border-slate-200/80 shadow-sm shadow-slate-900/5" x-data="{ open: false }">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex justify-between h-16 items-center">
                 <!-- Logo -->
-                <a href="{% url 'events:home' %}" class="flex items-center gap-2 group">
-                    <div class="w-9 h-9 bg-gradient-to-br from-blue-600 to-blue-400 rounded-xl flex items-center justify-center shadow-lg shadow-blue-200 group-hover:shadow-blue-300 transition-shadow">
-                        <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                <a href="{% url 'events:home' %}" class="flex items-center gap-2.5 group">
+                    <img src="{% static 'img/urs-logo.png' %}" alt="University of Rizal System" width="32" height="40"
+                         class="h-10 w-auto object-contain drop-shadow-sm group-hover:scale-105 transition flex-shrink-0">
+                    <div class="leading-tight">
+                        <span class="text-xl font-bold tracking-tight bg-gradient-to-r from-blue-800 via-blue-600 to-sky-500 bg-clip-text text-transparent">CEMS</span>
+                        <span class="hidden sm:block text-[10px] font-semibold uppercase tracking-wider text-slate-500">University of Rizal System</span>
                     </div>
-                    <span class="text-xl font-bold bg-gradient-to-r from-blue-700 to-blue-500 bg-clip-text text-transparent">CEMS</span>
                 </a>
 
                 <!-- Desktop Nav -->
-                <div class="hidden md:flex items-center gap-1">
-                    <a href="{% url 'events:home' %}" class="px-4 py-2 rounded-lg text-gray-600 hover:text-blue-700 hover:bg-blue-50 font-medium transition">Home</a>
-                    <a href="{% url 'events:event_list' %}" class="px-4 py-2 rounded-lg text-gray-600 hover:text-blue-700 hover:bg-blue-50 font-medium transition">Events</a>
-                    <a href="{% if user.is_authenticated and user.is_staff %}{% url 'dashboard:index' %}{% else %}{% url 'accounts:login' %}{% endif %}" class="ml-2 px-5 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium transition shadow-md shadow-blue-200 hover:shadow-blue-300">Admin</a>
+                <div class="hidden md:flex items-center gap-1.5">
+                    <a href="{% url 'events:home' %}"
+                       class="px-4 py-2 rounded-xl text-sm font-semibold transition {% if request.resolver_match.url_name == 'home' %}bg-blue-50 text-blue-700 ring-1 ring-blue-200/80{% else %}text-slate-600 hover:text-blue-700 hover:bg-blue-50/70{% endif %}">
+                        Home
+                    </a>
+                    <a href="{% url 'events:event_list' %}"
+                       class="px-4 py-2 rounded-xl text-sm font-semibold transition {% if request.resolver_match.url_name == 'event_list' or request.resolver_match.url_name == 'event_detail' %}bg-blue-50 text-blue-700 ring-1 ring-blue-200/80{% else %}text-slate-600 hover:text-blue-700 hover:bg-blue-50/70{% endif %}">
+                        Events
+                    </a>
+                    <a href="{% if user.is_authenticated and user.is_staff %}{% url 'dashboard:index' %}{% else %}{% url 'accounts:login' %}{% endif %}"
+                       class="ml-2 inline-flex items-center gap-2 px-5 py-2 bg-gradient-to-r from-blue-700 to-blue-600 text-white rounded-xl hover:from-blue-800 hover:to-blue-700 text-sm font-semibold transition shadow-md shadow-blue-600/25 hover:shadow-blue-600/40">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+                        {% if user.is_authenticated and user.is_staff %}Dashboard{% else %}Admin{% endif %}
+                    </a>
                 </div>
 
                 <!-- Mobile Menu Button -->
-                <button @click="open = !open" class="md:hidden p-2 rounded-lg hover:bg-gray-100 transition">
-                    <svg class="w-6 h-6 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <button type="button" @click="open = !open" aria-label="Toggle menu" class="md:hidden p-2 rounded-xl text-slate-600 hover:bg-slate-100 transition">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path x-show="!open" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
                         <path x-show="open" x-cloak stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
                     </svg>
@@ -47,26 +60,35 @@
             </div>
 
             <!-- Mobile Menu -->
-            <div x-show="open" x-cloak x-transition class="md:hidden pb-4 space-y-1">
-                <a href="{% url 'events:home' %}" class="block px-4 py-2 rounded-lg text-gray-600 hover:text-blue-700 hover:bg-blue-50 font-medium">Home</a>
-                <a href="{% url 'events:event_list' %}" class="block px-4 py-2 rounded-lg text-gray-600 hover:text-blue-700 hover:bg-blue-50 font-medium">Events</a>
-                <a href="{% if user.is_authenticated and user.is_staff %}{% url 'dashboard:index' %}{% else %}{% url 'accounts:login' %}{% endif %}" class="block px-4 py-2 rounded-lg bg-blue-600 text-white hover:bg-blue-700 font-medium text-center mt-2">{% if user.is_authenticated and user.is_staff %}Admin Dashboard{% else %}Admin Login{% endif %}</a>
+            <div x-show="open" x-cloak x-transition class="md:hidden pb-4 pt-2 border-t border-slate-100 space-y-1">
+                <a href="{% url 'events:home' %}"
+                   class="block px-4 py-2.5 rounded-xl text-sm font-semibold {% if request.resolver_match.url_name == 'home' %}bg-blue-50 text-blue-700{% else %}text-slate-600 hover:text-blue-700 hover:bg-blue-50{% endif %}">
+                    Home
+                </a>
+                <a href="{% url 'events:event_list' %}"
+                   class="block px-4 py-2.5 rounded-xl text-sm font-semibold {% if request.resolver_match.url_name == 'event_list' or request.resolver_match.url_name == 'event_detail' %}bg-blue-50 text-blue-700{% else %}text-slate-600 hover:text-blue-700 hover:bg-blue-50{% endif %}">
+                    Events
+                </a>
+                <a href="{% if user.is_authenticated and user.is_staff %}{% url 'dashboard:index' %}{% else %}{% url 'accounts:login' %}{% endif %}"
+                   class="block px-4 py-2.5 rounded-xl bg-gradient-to-r from-blue-700 to-blue-600 text-white hover:from-blue-800 hover:to-blue-700 text-sm font-semibold text-center mt-2 shadow-sm">
+                    {% if user.is_authenticated and user.is_staff %}Admin Dashboard{% else %}Admin Login{% endif %}
+                </a>
             </div>
         </div>
     </nav>
 
     <!-- Flash Messages -->
     {% if messages %}
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-4">
+    <div class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 mt-4">
         {% for message in messages %}
         <div x-data="{ show: true }" x-show="show" x-transition
-             class="mb-3 px-4 py-3 rounded-lg flex items-center justify-between fade-in
-                    {% if message.tags == 'success' %}bg-blue-50 text-blue-800 border border-blue-200
-                    {% elif message.tags == 'error' %}bg-red-50 text-red-800 border border-red-200
-                    {% elif message.tags == 'warning' %}bg-amber-50 text-amber-800 border border-amber-200
-                    {% else %}bg-sky-50 text-sky-800 border border-sky-200{% endif %}">
+             class="mb-3 px-4 py-3 rounded-xl flex items-center justify-between shadow-sm fade-in
+                    {% if message.tags == 'success' %}bg-blue-50 text-blue-900 border border-blue-200
+                    {% elif message.tags == 'error' %}bg-rose-50 text-rose-900 border border-rose-200
+                    {% elif message.tags == 'warning' %}bg-amber-50 text-amber-900 border border-amber-200
+                    {% else %}bg-sky-50 text-sky-900 border border-sky-200{% endif %}">
             <span class="text-sm font-medium">{{ message }}</span>
-            <button @click="show = false" class="ml-4 opacity-60 hover:opacity-100 transition">
+            <button type="button" @click="show = false" class="ml-4 opacity-60 hover:opacity-100 transition">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
             </button>
         </div>
@@ -80,33 +102,38 @@
     </main>
 
     <!-- Footer -->
-    <footer class="bg-gray-900 text-gray-400 mt-16">
+    <footer class="bg-slate-950 text-slate-400 mt-20 relative overflow-hidden">
+        <div class="h-1 w-full bg-gradient-to-r from-blue-700 via-sky-500 to-blue-600"></div>
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-            <div class="grid md:grid-cols-3 gap-8">
+            <div class="grid md:grid-cols-3 gap-10">
                 <div>
-                    <div class="flex items-center gap-2 mb-4">
-                        <div class="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center">
-                            <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="p-1 bg-white/95 rounded-xl shadow-lg shadow-blue-950/40 flex-shrink-0">
+                            <img src="{% static 'img/urs-logo.png' %}" alt="University of Rizal System" width="32" height="40" class="h-10 w-auto object-contain" loading="lazy" decoding="async">
                         </div>
-                        <span class="text-white font-bold text-lg">CEMS</span>
+                        <div class="leading-tight">
+                            <span class="text-white font-bold text-lg tracking-tight block">CEMS</span>
+                            <span class="text-xs font-medium text-sky-300/80">University of Rizal System</span>
+                        </div>
                     </div>
-                    <p class="text-sm leading-relaxed">College Event Management System — streamlining event organization and student participation.</p>
+                    <p class="text-sm leading-relaxed text-slate-400">College Event Management System — streamlining event organization, attendance tracking, and student participation across campus.</p>
                 </div>
                 <div>
-                    <h4 class="text-white font-semibold mb-3">Quick Links</h4>
-                    <ul class="space-y-2 text-sm">
-                        <li><a href="{% url 'events:home' %}" class="hover:text-blue-400 transition">Home</a></li>
-                        <li><a href="{% url 'events:event_list' %}" class="hover:text-blue-400 transition">Events</a></li>
-                        <li><a href="{% if user.is_authenticated and user.is_staff %}{% url 'dashboard:index' %}{% else %}{% url 'accounts:login' %}{% endif %}" class="hover:text-blue-400 transition">{% if user.is_authenticated and user.is_staff %}Admin Dashboard{% else %}Admin Login{% endif %}</a></li>
+                    <h4 class="text-white font-semibold text-sm uppercase tracking-wider mb-4">Quick Links</h4>
+                    <ul class="space-y-2.5 text-sm">
+                        <li><a href="{% url 'events:home' %}" class="hover:text-sky-400 transition">Home</a></li>
+                        <li><a href="{% url 'events:event_list' %}" class="hover:text-sky-400 transition">Browse Events</a></li>
+                        <li><a href="{% if user.is_authenticated and user.is_staff %}{% url 'dashboard:index' %}{% else %}{% url 'accounts:login' %}{% endif %}" class="hover:text-sky-400 transition">{% if user.is_authenticated and user.is_staff %}Admin Dashboard{% else %}Admin Login{% endif %}</a></li>
                     </ul>
                 </div>
                 <div>
-                    <h4 class="text-white font-semibold mb-3">Contact</h4>
-                    <p class="text-sm leading-relaxed">For inquiries, please contact the Student Affairs Office.</p>
+                    <h4 class="text-white font-semibold text-sm uppercase tracking-wider mb-4">Student Affairs</h4>
+                    <p class="text-sm leading-relaxed text-slate-400">Have questions about upcoming campus events or registration? Reach out to the Student Affairs Office.</p>
                 </div>
             </div>
-            <div class="mt-10 pt-6 border-t border-gray-800 text-center text-sm">
-                <p>&copy; {% now "Y" %} CEMS. All rights reserved.</p>
+            <div class="mt-10 pt-6 border-t border-slate-800/80 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+                <p>&copy; {% now "Y" %} CEMS — College Event Management System. All rights reserved.</p>
+                <p class="text-slate-600">Built for fast, seamless campus participation</p>
             </div>
         </div>
     </footer>

@@ -7,72 +7,150 @@
 {% endblock %}
 
 {% block content %}
-<div class="fade-in">
-    <!-- Summary Cards -->
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-5">
-            <div class="flex items-center justify-between mb-3">
-                <div class="w-10 h-10 bg-blue-100 rounded-xl flex items-center justify-center">
-                    <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+<div class="fade-in space-y-6">
+    <!-- Summary KPI Cards -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <!-- Total Events -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden card-hover">
+            <div class="h-1 bg-gradient-to-r from-blue-700 to-blue-500"></div>
+            <div class="p-5">
+                <div class="flex items-center justify-between mb-3">
+                    <div class="w-11 h-11 bg-gradient-to-br from-blue-600 to-blue-500 rounded-xl flex items-center justify-center shadow-md shadow-blue-600/20">
+                        <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                    </div>
+                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-blue-50 text-blue-700 border border-blue-100">All Time</span>
                 </div>
+                <p class="text-3xl font-bold text-slate-900 tabular-nums">{{ total_events|intcomma }}</p>
+                <p class="text-sm font-medium text-slate-500 mt-1">Total Events</p>
             </div>
-            <p class="text-2xl font-bold text-gray-900">{{ total_events }}</p>
-            <p class="text-sm text-gray-500 mt-1">Total Events</p>
         </div>
-        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-5">
-            <div class="flex items-center justify-between mb-3">
-                <div class="w-10 h-10 bg-indigo-100 rounded-xl flex items-center justify-center">
-                    <svg class="w-5 h-5 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+
+        <!-- Total Registrations -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden card-hover">
+            <div class="h-1 bg-gradient-to-r from-indigo-600 to-blue-500"></div>
+            <div class="p-5">
+                <div class="flex items-center justify-between mb-3">
+                    <div class="w-11 h-11 bg-gradient-to-br from-indigo-600 to-blue-500 rounded-xl flex items-center justify-center shadow-md shadow-indigo-600/20">
+                        <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                    </div>
+                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-100">Signups</span>
                 </div>
+                <p class="text-3xl font-bold text-slate-900 tabular-nums">{{ total_registrations|intcomma }}</p>
+                <p class="text-sm font-medium text-slate-500 mt-1">Total Registrations</p>
             </div>
-            <p class="text-2xl font-bold text-gray-900">{{ total_registrations }}</p>
-            <p class="text-sm text-gray-500 mt-1">Total Registrations</p>
         </div>
-        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-5">
-            <div class="flex items-center justify-between mb-3">
-                <div class="w-10 h-10 bg-amber-100 rounded-xl flex items-center justify-center">
-                    <svg class="w-5 h-5 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+
+        <!-- Active Events -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden card-hover">
+            <div class="h-1 bg-gradient-to-r from-sky-500 to-cyan-400"></div>
+            <div class="p-5">
+                <div class="flex items-center justify-between mb-3">
+                    <div class="w-11 h-11 bg-gradient-to-br from-sky-500 to-cyan-500 rounded-xl flex items-center justify-center shadow-md shadow-sky-500/20">
+                        <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                    </div>
+                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-50 text-sky-700 border border-sky-100">
+                        <span class="w-1.5 h-1.5 rounded-full bg-sky-500 animate-pulse"></span>
+                        Live
+                    </span>
                 </div>
+                <p class="text-3xl font-bold text-slate-900 tabular-nums">{{ active_events|intcomma }}</p>
+                <p class="text-sm font-medium text-slate-500 mt-1">Active Events</p>
             </div>
-            <p class="text-2xl font-bold text-gray-900">{{ active_events }}</p>
-            <p class="text-sm text-gray-500 mt-1">Active Events</p>
         </div>
-        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-5">
-            <div class="flex items-center justify-between mb-3">
-                <div class="w-10 h-10 bg-purple-100 rounded-xl flex items-center justify-center">
-                    <svg class="w-5 h-5 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+
+        <!-- Attended + Attendance Rate -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden card-hover">
+            <div class="h-1 bg-gradient-to-r from-blue-600 to-sky-400"></div>
+            <div class="p-5">
+                <div class="flex items-center justify-between mb-3">
+                    <div class="w-11 h-11 bg-gradient-to-br from-blue-700 to-sky-500 rounded-xl flex items-center justify-center shadow-md shadow-blue-600/20">
+                        <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    </div>
+                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-blue-50 text-blue-700 border border-blue-100 tabular-nums">{{ attendance_rate|default:0 }}% rate</span>
+                </div>
+                <p class="text-3xl font-bold text-slate-900 tabular-nums">{{ total_attended|intcomma }}</p>
+                <div class="mt-2">
+                    <div class="flex items-center justify-between text-xs text-slate-500 mb-1">
+                        <span class="font-medium">Attended</span>
+                        <span class="font-semibold text-blue-700 tabular-nums">{{ attendance_rate|default:0 }}%</span>
+                    </div>
+                    <div class="h-1.5 bg-blue-100 rounded-full overflow-hidden">
+                        <div class="h-full rounded-full bg-gradient-to-r from-blue-600 to-sky-400" style="width: {{ attendance_rate|default:0 }}%"></div>
+                    </div>
                 </div>
             </div>
-            <p class="text-2xl font-bold text-gray-900">{{ total_attended }}</p>
-            <p class="text-sm text-gray-500 mt-1">Attended</p>
         </div>
     </div>
 
+    <!-- Quick Action Strip -->
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <a href="{% url 'dashboard:event_create' %}" class="flex items-center gap-3 p-3.5 bg-white rounded-xl border border-slate-200/80 hover:border-blue-300 hover:bg-blue-50/40 transition shadow-sm group">
+            <span class="w-9 h-9 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center group-hover:bg-blue-600 group-hover:text-white transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+            </span>
+            <span class="text-sm font-semibold text-slate-700 group-hover:text-blue-700">New Event</span>
+        </a>
+        <a href="{% url 'dashboard:departments' %}" class="flex items-center gap-3 p-3.5 bg-white rounded-xl border border-slate-200/80 hover:border-blue-300 hover:bg-blue-50/40 transition shadow-sm group">
+            <span class="w-9 h-9 rounded-lg bg-sky-100 text-sky-700 flex items-center justify-center group-hover:bg-sky-600 group-hover:text-white transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5"/></svg>
+            </span>
+            <span class="text-sm font-semibold text-slate-700 group-hover:text-blue-700">Departments</span>
+        </a>
+        <a href="{% url 'dashboard:attendance' %}" class="flex items-center gap-3 p-3.5 bg-white rounded-xl border border-slate-200/80 hover:border-blue-300 hover:bg-blue-50/40 transition shadow-sm group">
+            <span class="w-9 h-9 rounded-lg bg-indigo-100 text-indigo-700 flex items-center justify-center group-hover:bg-indigo-600 group-hover:text-white transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            </span>
+            <span class="text-sm font-semibold text-slate-700 group-hover:text-blue-700">Check-in</span>
+        </a>
+        <a href="{% url 'dashboard:analytics' %}" class="flex items-center gap-3 p-3.5 bg-white rounded-xl border border-slate-200/80 hover:border-blue-300 hover:bg-blue-50/40 transition shadow-sm group">
+            <span class="w-9 h-9 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center group-hover:bg-blue-600 group-hover:text-white transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10"/></svg>
+            </span>
+            <span class="text-sm font-semibold text-slate-700 group-hover:text-blue-700">Analytics</span>
+        </a>
+    </div>
+
+    <!-- Chart & Recent Activity -->
     <div class="grid lg:grid-cols-5 gap-6">
-        <div class="lg:col-span-3 bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
-            <h3 class="font-semibold text-gray-900 mb-4">Registrations per Event</h3>
+        <div class="lg:col-span-3 bg-white rounded-2xl shadow-sm border border-slate-200/80 p-6">
+            <div class="flex items-center justify-between mb-5">
+                <div>
+                    <h3 class="font-bold text-slate-900">Registrations per Event</h3>
+                    <p class="text-xs text-slate-500 mt-0.5">Latest 5 events overview</p>
+                </div>
+                <a href="{% url 'dashboard:analytics' %}" class="text-xs font-semibold text-blue-600 hover:text-blue-700 transition">Full Report &rarr;</a>
+            </div>
             <div class="relative h-80">
                 <canvas id="eventChart" class="w-full h-full"></canvas>
             </div>
         </div>
-        <div class="lg:col-span-2 bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
-            <h3 class="font-semibold text-gray-900 mb-4">Recent Registrations</h3>
+
+        <div class="lg:col-span-2 bg-white rounded-2xl shadow-sm border border-slate-200/80 p-6 flex flex-col">
+            <div class="flex items-center justify-between mb-4">
+                <div>
+                    <h3 class="font-bold text-slate-900">Recent Registrations</h3>
+                    <p class="text-xs text-slate-500 mt-0.5">Latest student signups</p>
+                </div>
+                <a href="{% url 'dashboard:registrations' %}" class="text-xs font-semibold text-blue-600 hover:text-blue-700 transition">View all</a>
+            </div>
             {% if recent_registrations %}
-            <div class="space-y-3 max-h-80 overflow-y-auto">
+            <div class="space-y-2.5 max-h-80 overflow-y-auto pr-1">
                 {% for reg in recent_registrations %}
-                <div class="flex items-center gap-3 p-2 rounded-lg hover:bg-gray-50 transition">
-                    <div class="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center text-blue-700 text-xs font-bold flex-shrink-0">
+                <div class="flex items-center gap-3 p-2.5 rounded-xl bg-slate-50/70 hover:bg-blue-50/60 border border-slate-100 transition">
+                    <div class="w-9 h-9 bg-gradient-to-br from-blue-600 to-sky-500 rounded-full flex items-center justify-center text-white text-xs font-bold flex-shrink-0 shadow-sm">
                         {{ reg.full_name|first|upper }}
                     </div>
                     <div class="min-w-0 flex-1">
-                        <p class="text-sm font-medium text-gray-800 truncate">{{ reg.full_name }}</p>
-                        <p class="text-xs text-gray-400 truncate">{{ reg.event.title }} · {{ reg.registered_at|timesince }} ago</p>
+                        <p class="text-sm font-semibold text-slate-900 truncate">{{ reg.full_name }}</p>
+                        <p class="text-xs text-slate-500 truncate">{{ reg.event.title }} &middot; {{ reg.registered_at|timesince }} ago</p>
                     </div>
                 </div>
                 {% endfor %}
             </div>
             {% else %}
-            <p class="text-sm text-gray-400 text-center py-8">No registrations yet.</p>
+            <div class="flex-1 flex items-center justify-center py-10">
+                <p class="text-sm text-slate-400">No registrations yet.</p>
+            </div>
             {% endif %}
         </div>
     </div>
@@ -82,24 +160,29 @@
 {% block extra_js %}
 <script>
 document.addEventListener('DOMContentLoaded', function() {
+    const canvas = document.getElementById('eventChart');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
     const labels = [{% for e in events_with_counts %}"{{ e.title|truncatewords:3|escapejs }}"{% if not forloop.last %},{% endif %}{% endfor %}];
     const totals = [{% for e in events_with_counts %}{{ e.reg_count }}{% if not forloop.last %},{% endif %}{% endfor %}];
-    const eventPalette = [
-        { base: '#2563eb', hover: '#1d4ed8' },
-        { base: '#f97316', hover: '#ea580c' },
-        { base: '#0891b2', hover: '#0e7490' },
-        { base: '#059669', hover: '#047857' },
-        { base: '#7c3aed', hover: '#6d28d9' },
-        { base: '#dc2626', hover: '#b91c1c' },
-        { base: '#db2777', hover: '#be185d' },
-        { base: '#4f46e5', hover: '#4338ca' },
-        { base: '#0d9488', hover: '#0f766e' },
-        { base: '#ca8a04', hover: '#a16207' },
-    ];
-    const barColors = labels.map((_, index) => eventPalette[index % eventPalette.length].base);
-    const barHoverColors = labels.map((_, index) => eventPalette[index % eventPalette.length].hover);
 
-    new Chart(document.getElementById('eventChart'), {
+    const palettePairs = [
+        ['#1d4ed8', '#38bdf8'],
+        ['#2563eb', '#60a5fa'],
+        ['#0284c7', '#38bdf8'],
+        ['#4f46e5', '#60a5fa'],
+        ['#0369a1', '#22d3ee'],
+    ];
+
+    const barColors = labels.map((_, index) => {
+        const [top, bottom] = palettePairs[index % palettePairs.length];
+        const grad = ctx.createLinearGradient(0, 0, 0, 320);
+        grad.addColorStop(0, top);
+        grad.addColorStop(1, bottom);
+        return grad;
+    });
+
+    new Chart(ctx, {
         type: 'bar',
         data: {
             labels: labels,
@@ -107,34 +190,37 @@ document.addEventListener('DOMContentLoaded', function() {
                 label: 'Registrations',
                 data: totals,
                 backgroundColor: barColors,
-                hoverBackgroundColor: barHoverColors,
-                borderRadius: 8,
+                borderRadius: 10,
                 borderSkipped: false,
-                categoryPercentage: 0.68,
-                barPercentage: 0.82,
-                maxBarThickness: 72,
+                categoryPercentage: 0.65,
+                barPercentage: 0.8,
+                maxBarThickness: 64,
             }]
         },
         options: {
             responsive: true,
             maintainAspectRatio: false,
-            interaction: {
-                mode: 'index',
-                intersect: false,
-            },
+            interaction: { mode: 'index', intersect: false },
             plugins: {
-                legend: {
-                    display: false,
-                },
-                tooltip: { mode: 'index', intersect: false }
+                legend: { display: false },
+                tooltip: {
+                    backgroundColor: '#0f172a',
+                    titleColor: '#f8fafc',
+                    bodyColor: '#bae6fd',
+                    padding: 12,
+                    cornerRadius: 10,
+                    displayColors: false,
+                }
             },
             scales: {
                 x: {
                     grid: { display: false },
+                    ticks: { color: '#64748b', font: { size: 12, weight: '500' } },
                 },
                 y: {
                     beginAtZero: true,
-                    ticks: { precision: 0, stepSize: 1 },
+                    grid: { color: '#f1f5f9' },
+                    ticks: { color: '#64748b', precision: 0, stepSize: 1 },
                 },
             }
         }

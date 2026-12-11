@@ -5,8 +5,9 @@ from PIL import Image, ImageOps
 from django.core.files.uploadedfile import InMemoryUploadedFile
 from django.core.paginator import Paginator
 from django.shortcuts import render, get_object_or_404, redirect
-from django.contrib.auth.decorators import login_required
+from django.contrib.auth.decorators import login_required, user_passes_test
 from django.contrib import messages
+from django.db import IntegrityError
 from django.http import Http404, JsonResponse, StreamingHttpResponse
 from django.db.models import Count, Q
 from events.models import Event, Department
@@ -25,6 +26,10 @@ def _is_ajax(request):
         request.headers.get('X-Requested-With') == 'XMLHttpRequest'
         or 'application/json' in request.headers.get('Accept', '')
     )
+
+
+def is_admin(user):
+    return user.is_staff
 
 
 def _optimize_event_image(uploaded_file, max_width=1200, quality=82):
@@ -86,11 +91,16 @@ def index(request):
         .order_by('-date')[:5]
     )
 
+    total_registrations = reg_stats['total_registrations']
+    total_attended = reg_stats['total_attended']
+    attendance_rate = round((total_attended / total_registrations) * 100) if total_registrations else 0
+
     return render(request, 'dashboard/index.html', {
         'total_events': event_stats['total_events'],
-        'total_registrations': reg_stats['total_registrations'],
+        'total_registrations': total_registrations,
         'active_events': event_stats['active_events'],
-        'total_attended': reg_stats['total_attended'],
+        'total_attended': total_attended,
+        'attendance_rate': attendance_rate,
         'recent_registrations': recent_registrations,
         'events_with_counts': events_with_counts,
     })
@@ -438,4 +448,80 @@ def announcements(request):
     return render(request, 'dashboard/announcements.html', {
         'announcements': all_announcements,
         'total_count': paginator.count,
+    })
+
+
+# ── Departments CRUD ───────────────────────────────────────
+
+@login_required
+@user_passes_test(is_admin)
+def departments_manage(request):
+    if request.method == 'POST':
+        action = request.POST.get('action')
+        if action == 'create':
+            name = request.POST.get('name', '').strip()
+            code = request.POST.get('code', '').strip().upper()
+            if not name or not code:
+                messages.error(request, 'Both department name and code are required.')
+            elif len(name) > 150 or len(code) > 20:
+                messages.error(request, 'Department name (max 150) or code (max 20) is too long.')
+            elif Department.objects.filter(Q(name__iexact=name) | Q(code__iexact=code)).exists():
+                messages.error(request, f'A department with name "{name}" or code "{code}" already exists.')
+            else:
+                try:
+                    Department.objects.create(name=name, code=code)
+                    messages.success(request, f'Department "{code} - {name}" created successfully!')
+                except IntegrityError:
+                    messages.error(request, f'A department with name "{name}" or code "{code}" already exists.')
+        elif action == 'edit':
+            dept_id = request.POST.get('dept_id')
+            name = request.POST.get('name', '').strip()
+            code = request.POST.get('code', '').strip().upper()
+            try:
+                dept_pk = int(dept_id)
+            except (TypeError, ValueError):
+                messages.error(request, 'Invalid department selected.')
+                return redirect('dashboard:departments')
+
+            dept = get_object_or_404(Department, pk=dept_pk)
+            if not name or not code:
+                messages.error(request, 'Both department name and code are required.')
+            elif len(name) > 150 or len(code) > 20:
+                messages.error(request, 'Department name (max 150) or code (max 20) is too long.')
+            elif Department.objects.filter(Q(name__iexact=name) | Q(code__iexact=code)).exclude(pk=dept.pk).exists():
+                messages.error(request, f'Another department with name "{name}" or code "{code}" already exists.')
+            else:
+                try:
+                    dept.name = name
+                    dept.code = code
+                    dept.save(update_fields=['name', 'code'])
+                    messages.success(request, f'Department "{dept.code} - {dept.name}" updated successfully!')
+                except IntegrityError:
+                    messages.error(request, f'Another department with name "{name}" or code "{code}" already exists.')
+        elif action == 'delete':
+            dept_id = request.POST.get('dept_id')
+            try:
+                dept_pk = int(dept_id)
+            except (TypeError, ValueError):
+                messages.error(request, 'Invalid department selected.')
+                return redirect('dashboard:departments')
+
+            dept = get_object_or_404(Department, pk=dept_pk)
+            if dept.registrations.exists():
+                messages.error(
+                    request,
+                    f'Cannot delete "{dept.code} - {dept.name}" because it has linked registrations.'
+                )
+            else:
+                label = f'{dept.code} - {dept.name}'
+                dept.delete()
+                messages.success(request, f'Department "{label}" deleted successfully!')
+        return redirect('dashboard:departments')
+
+    departments = list(
+        Department.objects.annotate(reg_count=Count('registrations')).order_by('name')
+    )
+    return render(request, 'dashboard/departments.html', {
+        'departments': departments,
+        'total_count': len(departments),
     })

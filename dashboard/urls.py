@@ -12,6 +12,9 @@ urlpatterns = [
     path('events/<int:pk>/edit/', views.event_edit, name='event_edit'),
     path('events/<int:pk>/delete/', views.event_delete, name='event_delete'),
 
+    # Departments CRUD
+    path('departments/', views.departments_manage, name='departments'),
+
     # Registrations
     path('registrations/', views.registrations_list, name='registrations'),
     path('registrations/<int:pk>/delete/', views.registration_delete, name='registration_delete'),

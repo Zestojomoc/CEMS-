@@ -1,0 +1,179 @@
+{% extends "dashboard/base_admin.html" %}
+{% block title %}Departments{% endblock %}
+{% block page_title %}Departments{% endblock %}
+
+{% block content %}
+<div class="fade-in" x-data="{
+    modalOpen: false,
+    modalMode: 'create',
+    formDept: { id: '', name: '', code: '' },
+    deleteTarget: null,
+    openCreate() {
+        this.modalMode = 'create';
+        this.formDept = { id: '', name: '', code: '' };
+        this.modalOpen = true;
+    },
+    openEdit(el) {
+        this.modalMode = 'edit';
+        this.formDept = { id: el.dataset.id, name: el.dataset.name, code: el.dataset.code };
+        this.modalOpen = true;
+    },
+    openDelete(el) {
+        this.deleteTarget = {
+            id: el.dataset.id,
+            name: el.dataset.name,
+            code: el.dataset.code,
+            regCount: parseInt(el.dataset.regCount || '0', 10)
+        };
+    }
+}">
+    <!-- Header Bar -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+        <div>
+            <p class="text-sm text-slate-500">
+                <span class="font-bold text-slate-900 tabular-nums">{{ departments|length }}</span>
+                department{{ departments|length|pluralize }} configured for student event registration
+            </p>
+        </div>
+        <button type="button" @click="openCreate()"
+                class="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-gradient-to-r from-blue-700 to-blue-600 text-white rounded-xl hover:from-blue-800 hover:to-blue-700 font-semibold transition shadow-md shadow-blue-600/20 text-sm">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+            Add Department
+        </button>
+    </div>
+
+    <!-- Department Cards Grid -->
+    {% if departments %}
+    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        {% for dept in departments %}
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden card-hover flex flex-col">
+            <div class="h-1.5 bg-gradient-to-r from-blue-700 via-blue-500 to-sky-400"></div>
+            <div class="p-5 flex-1 flex flex-col">
+                <div class="flex items-start justify-between gap-3 mb-3">
+                    <span class="inline-flex items-center px-3 py-1 rounded-xl text-sm font-bold tracking-wide bg-gradient-to-r from-blue-600 to-sky-500 text-white shadow-sm shadow-blue-600/20">
+                        {{ dept.code }}
+                    </span>
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-100 tabular-nums">
+                        <svg class="w-3.5 h-3.5 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                        {{ dept.reg_count }} reg{{ dept.reg_count|pluralize }}
+                    </span>
+                </div>
+
+                <h3 class="font-bold text-slate-900 text-base leading-snug mb-5 flex-1">{{ dept.name }}</h3>
+
+                <div class="pt-3.5 border-t border-slate-100 flex items-center justify-end gap-2">
+                    <button type="button"
+                            data-id="{{ dept.id }}"
+                            data-name="{{ dept.name }}"
+                            data-code="{{ dept.code }}"
+                            @click="openEdit($el)"
+                            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 transition">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                        Edit
+                    </button>
+                    <button type="button"
+                            data-id="{{ dept.id }}"
+                            data-name="{{ dept.name }}"
+                            data-code="{{ dept.code }}"
+                            data-reg-count="{{ dept.reg_count }}"
+                            @click="openDelete($el)"
+                            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 transition">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                        Delete
+                    </button>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="text-center py-20 bg-white rounded-3xl shadow-sm border border-slate-200/80">
+        <div class="w-16 h-16 bg-gradient-to-br from-blue-50 to-sky-100 rounded-2xl flex items-center justify-center mx-auto mb-4 border border-blue-100">
+            <svg class="w-8 h-8 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+        </div>
+        <h3 class="font-bold text-slate-800 text-lg mb-1">No Departments Yet</h3>
+        <p class="text-sm text-slate-500 mb-5">Add your first academic department so students can select it during registration.</p>
+        <button type="button" @click="openCreate()"
+                class="inline-flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-blue-700 to-blue-600 text-white rounded-xl hover:from-blue-800 hover:to-blue-700 font-semibold transition text-sm shadow-sm">
+            Add Department
+        </button>
+    </div>
+    {% endif %}
+
+    <!-- Hoisted Add / Edit Department Modal -->
+    <div x-show="modalOpen" x-cloak class="fixed inset-0 z-[60] flex items-center justify-center bg-slate-950/50 backdrop-blur-sm p-4" x-transition @keydown.escape.window="modalOpen = false">
+        <div class="bg-white rounded-2xl shadow-2xl border border-slate-200/80 max-w-md w-full overflow-hidden" @click.away="modalOpen = false">
+            <div class="bg-gradient-to-r from-blue-700 to-sky-500 px-6 py-4 text-white flex items-center justify-between">
+                <h3 class="text-base font-bold" x-text="modalMode === 'edit' ? 'Edit Department' : 'Add Department'">Add Department</h3>
+                <button type="button" @click="modalOpen = false" class="text-white/80 hover:text-white transition">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+            <form method="POST" action="{% url 'dashboard:departments' %}" class="p-6 space-y-4">
+                {% csrf_token %}
+                <input type="hidden" name="action" :value="modalMode">
+                <input type="hidden" name="dept_id" :value="formDept.id">
+
+                <div>
+                    <label for="dept_code_input" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                        Department Code <span class="text-rose-500">*</span>
+                    </label>
+                    <input id="dept_code_input" type="text" name="code" x-model="formDept.code" required maxlength="20"
+                           class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition text-sm uppercase font-semibold tracking-wide"
+                           placeholder="e.g. CIT, COE, CAS">
+                    <p class="text-xs text-slate-400 mt-1">Short acronym shown on badges and analytics charts.</p>
+                </div>
+
+                <div>
+                    <label for="dept_name_input" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                        Full Department Name <span class="text-rose-500">*</span>
+                    </label>
+                    <input id="dept_name_input" type="text" name="name" x-model="formDept.name" required maxlength="150"
+                           class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition text-sm"
+                           placeholder="e.g. College of Information Technology">
+                </div>
+
+                <div class="flex gap-3 pt-2">
+                    <button type="button" @click="modalOpen = false"
+                            class="flex-1 py-2.5 px-4 bg-slate-100 text-slate-700 rounded-xl hover:bg-slate-200 font-semibold transition text-sm">
+                        Cancel
+                    </button>
+                    <button type="submit" data-loading-text="Saving..."
+                            class="flex-1 py-2.5 px-4 bg-gradient-to-r from-blue-700 to-blue-600 text-white rounded-xl hover:from-blue-800 hover:to-blue-700 font-semibold transition text-sm shadow-sm"
+                            x-text="modalMode === 'edit' ? 'Save Changes' : 'Create Department'">
+                        Create Department
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Hoisted Delete Confirmation Modal -->
+    <div x-show="deleteTarget" x-cloak class="fixed inset-0 z-[60] flex items-center justify-center bg-slate-950/50 backdrop-blur-sm p-4" x-transition @keydown.escape.window="deleteTarget = null">
+        <div class="bg-white rounded-2xl p-6 shadow-2xl border border-slate-200/80 max-w-sm w-full" @click.away="deleteTarget = null">
+            <div class="w-11 h-11 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center mb-4">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+            </div>
+            <h3 class="text-lg font-bold text-slate-900 mb-1.5">Delete Department?</h3>
+            <p class="text-sm text-slate-500 mb-4">
+                Remove <strong class="text-slate-800" x-text="deleteTarget?.code"></strong> — <span x-text="deleteTarget?.name"></span>?
+            </p>
+            <div x-show="deleteTarget && deleteTarget.regCount > 0" class="mb-4 p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs leading-relaxed">
+                This department has <strong x-text="deleteTarget?.regCount"></strong> linked registration(s). Deleting it is blocked while registrations remain attached.
+            </div>
+            <div class="flex gap-3">
+                <button type="button" @click="deleteTarget = null" class="flex-1 py-2.5 px-4 bg-slate-100 text-slate-700 rounded-xl hover:bg-slate-200 font-semibold transition text-sm">Cancel</button>
+                <form method="POST" action="{% url 'dashboard:departments' %}" class="flex-1">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="delete">
+                    <input type="hidden" name="dept_id" :value="deleteTarget?.id">
+                    <button type="submit" data-loading-text="Deleting..."
+                            class="w-full py-2.5 px-4 bg-rose-600 text-white rounded-xl hover:bg-rose-700 font-semibold transition text-sm">
+                        Delete
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
