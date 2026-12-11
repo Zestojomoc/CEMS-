@@ -2,7 +2,7 @@ import csv
 import io
 import os
 from PIL import Image, ImageOps
-from django.core.files.uploadedfile import InMemoryUploadedFile
+from django.core.files.base import ContentFile
 from django.core.paginator import Paginator
 from django.shortcuts import render, get_object_or_404, redirect
 from django.contrib.auth.decorators import login_required, user_passes_test
@@ -10,6 +10,8 @@ from django.contrib import messages
 from django.db import IntegrityError
 from django.http import Http404, JsonResponse, StreamingHttpResponse
 from django.db.models import Count, Q
+from django.utils import timezone
+from django.utils.dateparse import parse_date, parse_datetime, parse_time
 from events.models import Event, Department
 from registrations.models import Registration, Attendance
 from .models import Announcement
@@ -32,43 +34,126 @@ def is_admin(user):
     return user.is_staff
 
 
+def _safe_media_stem(filename, max_len=60):
+    raw_name = os.path.basename(filename or '')
+    stem = os.path.splitext(raw_name)[0].strip()
+    if not stem:
+        stem = 'event'
+    return stem[:max_len]
+
+
 def _optimize_event_image(uploaded_file, max_width=1200, quality=82):
     """Resize and compress uploaded event image to RGB JPEG; fall back safely on error."""
+    orig_name = getattr(uploaded_file, 'name', '') or 'event.jpg'
+    stem = _safe_media_stem(orig_name)
     try:
+        if hasattr(uploaded_file, 'seek') and callable(uploaded_file.seek):
+            uploaded_file.seek(0)
         img = Image.open(uploaded_file)
+        img.load()
         img = ImageOps.exif_transpose(img)
         if img.width > max_width:
             ratio = max_width / float(img.width)
             new_height = max(1, int(img.height * ratio))
             img = img.resize((max_width, new_height), Image.Resampling.LANCZOS)
 
-        if img.mode in ('RGBA', 'LA', 'P'):
-            background = Image.new('RGB', img.size, (255, 255, 255))
+        has_alpha = (
+            img.mode in ('RGBA', 'LA', 'PA')
+            or (img.mode == 'P' and 'transparency' in img.info)
+        )
+        if has_alpha:
             rgba = img.convert('RGBA')
-            background.paste(rgba, mask=rgba.split()[-1])
+            background = Image.new('RGB', rgba.size, (255, 255, 255))
+            background.paste(rgba, mask=rgba.getchannel('A'))
             img = background
         elif img.mode != 'RGB':
             img = img.convert('RGB')
 
         output = io.BytesIO()
         img.save(output, format='JPEG', quality=quality, optimize=True)
-        output.seek(0)
-
-        base_name = os.path.splitext(os.path.basename(uploaded_file.name))[0]
-        return InMemoryUploadedFile(
-            output,
-            'ImageField',
-            f'{base_name}.jpg',
-            'image/jpeg',
-            output.getbuffer().nbytes,
-            None,
-        )
+        content = ContentFile(output.getvalue(), name=f'{stem}.jpg')
+        content.content_type = 'image/jpeg'
+        return content
     except Exception:
         try:
-            uploaded_file.seek(0)
+            if hasattr(uploaded_file, 'seek') and callable(uploaded_file.seek):
+                uploaded_file.seek(0)
+            raw_bytes = uploaded_file.read()
+            ext = os.path.splitext(os.path.basename(orig_name))[1][:10] or '.bin'
+            fallback = ContentFile(raw_bytes, name=f'{stem}{ext}')
+            if getattr(uploaded_file, 'content_type', None):
+                fallback.content_type = uploaded_file.content_type
+            return fallback
         except Exception:
-            pass
-        return uploaded_file
+            try:
+                uploaded_file.seek(0)
+            except Exception:
+                pass
+            return uploaded_file
+
+
+VALID_EVENT_STATUSES = {choice[0] for choice in Event.STATUS_CHOICES}
+
+
+def _parse_event_post_data(post_data):
+    """Parse and validate Event POST fields cleanly to avoid 500 errors on bad/empty inputs."""
+    title = post_data.get('title', '').strip()
+    description = post_data.get('description', '').strip()
+    location = post_data.get('location', '').strip()
+
+    if not title or not description or not location:
+        return None, 'Title, description, and location are required.'
+    if len(title) > 200 or len(location) > 200:
+        return None, 'Title and location must be 200 characters or fewer.'
+
+    date_val = parse_date(post_data.get('date', '').strip())
+    time_val = parse_time(post_data.get('time', '').strip())
+    if not date_val or not time_val:
+        return None, 'Please provide a valid start date and start time.'
+
+    end_date_raw = post_data.get('end_date', '').strip()
+    end_date_val = parse_date(end_date_raw) if end_date_raw else None
+    if end_date_raw and not end_date_val:
+        return None, 'Please provide a valid end date.'
+
+    end_time_raw = post_data.get('end_time', '').strip()
+    end_time_val = parse_time(end_time_raw) if end_time_raw else None
+    if end_time_raw and not end_time_val:
+        return None, 'Please provide a valid end time.'
+
+    deadline_raw = post_data.get('registration_deadline', '').strip()
+    deadline_val = parse_datetime(deadline_raw) if deadline_raw else None
+    if not deadline_val:
+        return None, 'Please provide a valid registration deadline.'
+    if timezone.is_naive(deadline_val):
+        deadline_val = timezone.make_aware(deadline_val, timezone.get_current_timezone())
+
+    limit_raw = post_data.get('participant_limit', '').strip()
+    if not limit_raw:
+        participant_limit = 0
+    else:
+        try:
+            participant_limit = max(0, int(limit_raw))
+        except (TypeError, ValueError):
+            participant_limit = 0
+
+    status_val = post_data.get('status', 'upcoming').strip()
+    if status_val not in VALID_EVENT_STATUSES:
+        status_val = 'upcoming'
+
+    return {
+        'title': title,
+        'description': description,
+        'date': date_val,
+        'time': time_val,
+        'end_date': end_date_val,
+        'end_time': end_time_val,
+        'location': location,
+        'registration_deadline': deadline_val,
+        'participant_limit': participant_limit,
+        'status': status_val,
+        'is_active': post_data.get('is_active') == 'on',
+    }, None
 
 
 @login_required
@@ -126,20 +211,13 @@ def manage_events(request):
 @login_required
 def event_create(request):
     if request.method == 'POST':
-        event = Event(
-            title=request.POST['title'],
-            description=request.POST['description'],
-            date=request.POST['date'],
-            time=request.POST['time'],
-            end_date=request.POST.get('end_date') or None,
-            end_time=request.POST.get('end_time') or None,
-            location=request.POST['location'],
-            registration_deadline=request.POST['registration_deadline'],
-            participant_limit=int(request.POST.get('participant_limit', 0) or 0),
-            status=request.POST.get('status', 'upcoming'),
-            is_active=request.POST.get('is_active') == 'on',
-        )
-        if 'image' in request.FILES:
+        parsed, error = _parse_event_post_data(request.POST)
+        if error:
+            messages.error(request, error)
+            return render(request, 'dashboard/event_form.html')
+
+        event = Event(**parsed)
+        if 'image' in request.FILES and request.FILES['image']:
             event.image = _optimize_event_image(request.FILES['image'])
         event.save()
         messages.success(request, f'Event "{event.title}" created successfully!')
@@ -151,18 +229,14 @@ def event_create(request):
 def event_edit(request, pk):
     event = get_object_or_404(Event, pk=pk)
     if request.method == 'POST':
-        event.title = request.POST['title']
-        event.description = request.POST['description']
-        event.date = request.POST['date']
-        event.time = request.POST['time']
-        event.end_date = request.POST.get('end_date') or None
-        event.end_time = request.POST.get('end_time') or None
-        event.location = request.POST['location']
-        event.registration_deadline = request.POST['registration_deadline']
-        event.participant_limit = int(request.POST.get('participant_limit', 0) or 0)
-        event.status = request.POST.get('status', 'upcoming')
-        event.is_active = request.POST.get('is_active') == 'on'
-        if 'image' in request.FILES:
+        parsed, error = _parse_event_post_data(request.POST)
+        if error:
+            messages.error(request, error)
+            return render(request, 'dashboard/event_form.html', {'event': event})
+
+        for field, value in parsed.items():
+            setattr(event, field, value)
+        if 'image' in request.FILES and request.FILES['image']:
             event.image = _optimize_event_image(request.FILES['image'])
         event.save()
         messages.success(request, f'Event "{event.title}" updated successfully!')

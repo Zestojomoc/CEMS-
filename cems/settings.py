@@ -171,9 +171,18 @@ def _compute_static_version(base_dir: Path) -> str:
 
 STATIC_VERSION = _compute_static_version(BASE_DIR)
 
-# Media files (QR codes, event images)
+# Media files (uploaded images stored in PostgreSQL; bundled files in MEDIA_ROOT)
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
+
+STORAGES = {
+    'default': {
+        'BACKEND': 'events.storage.DatabaseMediaStorage',
+    },
+    'staticfiles': {
+        'BACKEND': 'django.contrib.staticfiles.storage.StaticFilesStorage',
+    },
+}
 
 # Auth
 LOGIN_URL = '/admin-panel/login/'

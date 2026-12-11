@@ -92,10 +92,32 @@
         return /\/export(\/|$)/i.test(url.pathname);
     }
 
-    // 1. Instant progress bar on link clicks
+    // 1. Smooth scroll for same-page #anchor links + instant progress bar on page navigation
     document.addEventListener('click', function (e) {
         if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
         var link = e.target.closest('a[href]');
+        if (!link) return;
+
+        var rawHref = link.getAttribute('href') || '';
+        if (rawHref.startsWith('#') && rawHref.length > 1) {
+            var targetId = '';
+            try {
+                targetId = decodeURIComponent(rawHref.slice(1));
+            } catch (err) {
+                targetId = rawHref.slice(1);
+            }
+            var target = document.getElementById(targetId);
+            if (target) {
+                e.preventDefault();
+                var prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                target.scrollIntoView({ behavior: prefersReduced ? 'auto' : 'smooth', block: 'start' });
+                if (window.history && window.history.replaceState) {
+                    window.history.replaceState(null, '', rawHref);
+                }
+            }
+            return;
+        }
+
         var url = isNavigableLink(link);
         if (!url || isDownloadPath(url)) return;
         startProgress();
