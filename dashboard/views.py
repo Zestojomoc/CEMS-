@@ -1,44 +1,98 @@
 import csv
+import io
+import os
+from PIL import Image, ImageOps
+from django.core.files.uploadedfile import InMemoryUploadedFile
+from django.core.paginator import Paginator
 from django.shortcuts import render, get_object_or_404, redirect
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
-from django.http import HttpResponse, JsonResponse
+from django.http import Http404, JsonResponse, StreamingHttpResponse
 from django.db.models import Count, Q
-from django.utils import timezone
 from events.models import Event, Department
 from registrations.models import Registration, Attendance
 from .models import Announcement
 
 
+class _Echo:
+    """Pseudo-buffer that implements only write() for StreamingHttpResponse."""
+    def write(self, value):
+        return value
+
+
+def _is_ajax(request):
+    return (
+        request.headers.get('X-Requested-With') == 'XMLHttpRequest'
+        or 'application/json' in request.headers.get('Accept', '')
+    )
+
+
+def _optimize_event_image(uploaded_file, max_width=1200, quality=82):
+    """Resize and compress uploaded event image to RGB JPEG; fall back safely on error."""
+    try:
+        img = Image.open(uploaded_file)
+        img = ImageOps.exif_transpose(img)
+        if img.width > max_width:
+            ratio = max_width / float(img.width)
+            new_height = max(1, int(img.height * ratio))
+            img = img.resize((max_width, new_height), Image.Resampling.LANCZOS)
+
+        if img.mode in ('RGBA', 'LA', 'P'):
+            background = Image.new('RGB', img.size, (255, 255, 255))
+            rgba = img.convert('RGBA')
+            background.paste(rgba, mask=rgba.split()[-1])
+            img = background
+        elif img.mode != 'RGB':
+            img = img.convert('RGB')
+
+        output = io.BytesIO()
+        img.save(output, format='JPEG', quality=quality, optimize=True)
+        output.seek(0)
+
+        base_name = os.path.splitext(os.path.basename(uploaded_file.name))[0]
+        return InMemoryUploadedFile(
+            output,
+            'ImageField',
+            f'{base_name}.jpg',
+            'image/jpeg',
+            output.getbuffer().nbytes,
+            None,
+        )
+    except Exception:
+        try:
+            uploaded_file.seek(0)
+        except Exception:
+            pass
+        return uploaded_file
+
+
 @login_required
 def index(request):
-    import json
-
-    total_events = Event.objects.count()
-    total_registrations = Registration.objects.count()
-    active_events = Event.objects.filter(is_active=True).exclude(status='closed').count()
-    total_attended = Attendance.objects.count()
-    recent_registrations = Registration.objects.select_related('event', 'department')[:10]
-    events_with_counts = Event.objects.annotate(reg_count=Count('registrations')).order_by('-date')[:5]
-
-    # Build per-department breakdown for stacked bar chart
-    departments = Department.objects.all()
-    dept_event_matrix = []
-    for dept in departments:
-        counts = []
-        for event in events_with_counts:
-            count = Registration.objects.filter(event=event, department=dept).count()
-            counts.append(count)
-        dept_event_matrix.append({'label': dept.code, 'data': counts})
+    event_stats = Event.objects.aggregate(
+        total_events=Count('id'),
+        active_events=Count('id', filter=Q(is_active=True) & ~Q(status='closed')),
+    )
+    reg_stats = Registration.objects.aggregate(
+        total_registrations=Count('id'),
+        total_attended=Count('id', filter=Q(is_attended=True)),
+    )
+    recent_registrations = (
+        Registration.objects.select_related('event')
+        .only('id', 'full_name', 'registered_at', 'event__title')[:10]
+    )
+    events_with_counts = (
+        Event.objects.only('id', 'title', 'date')
+        .annotate(reg_count=Count('registrations'))
+        .order_by('-date')[:5]
+    )
 
     return render(request, 'dashboard/index.html', {
-        'total_events': total_events,
-        'total_registrations': total_registrations,
-        'active_events': active_events,
-        'total_attended': total_attended,
+        'total_events': event_stats['total_events'],
+        'total_registrations': reg_stats['total_registrations'],
+        'active_events': event_stats['active_events'],
+        'total_attended': reg_stats['total_attended'],
         'recent_registrations': recent_registrations,
         'events_with_counts': events_with_counts,
-        'dept_event_matrix_json': json.dumps(dept_event_matrix),
     })
 
 
@@ -46,13 +100,21 @@ def index(request):
 
 @login_required
 def manage_events(request):
-    events = Event.objects.annotate(reg_count=Count('registrations')).order_by('-created_at')
-    return render(request, 'dashboard/events.html', {'events': events})
+    events_qs = (
+        Event.objects.defer('description')
+        .annotate(reg_count=Count('registrations'))
+        .order_by('-created_at')
+    )
+    paginator = Paginator(events_qs, 25)
+    events = paginator.get_page(request.GET.get('page'))
+    return render(request, 'dashboard/events.html', {
+        'events': events,
+        'total_count': paginator.count,
+    })
 
 
 @login_required
 def event_create(request):
-    departments = Department.objects.all()
     if request.method == 'POST':
         event = Event(
             title=request.POST['title'],
@@ -68,11 +130,11 @@ def event_create(request):
             is_active=request.POST.get('is_active') == 'on',
         )
         if 'image' in request.FILES:
-            event.image = request.FILES['image']
+            event.image = _optimize_event_image(request.FILES['image'])
         event.save()
         messages.success(request, f'Event "{event.title}" created successfully!')
         return redirect('dashboard:manage_events')
-    return render(request, 'dashboard/event_form.html', {'departments': departments})
+    return render(request, 'dashboard/event_form.html')
 
 
 @login_required
@@ -91,7 +153,7 @@ def event_edit(request, pk):
         event.status = request.POST.get('status', 'upcoming')
         event.is_active = request.POST.get('is_active') == 'on'
         if 'image' in request.FILES:
-            event.image = request.FILES['image']
+            event.image = _optimize_event_image(request.FILES['image'])
         event.save()
         messages.success(request, f'Event "{event.title}" updated successfully!')
         return redirect('dashboard:manage_events')
@@ -112,7 +174,10 @@ def event_delete(request, pk):
 
 @login_required
 def registrations_list(request):
-    registrations = Registration.objects.select_related('event', 'department').all()
+    registrations_qs = Registration.objects.select_related('event', 'department').only(
+        'id', 'full_name', 'email', 'year_level', 'section', 'is_attended',
+        'registered_at', 'event__id', 'event__title', 'department__id', 'department__code',
+    )
 
     # Filters
     event_id = request.GET.get('event')
@@ -122,23 +187,27 @@ def registrations_list(request):
     search = request.GET.get('search', '')
 
     if event_id:
-        registrations = registrations.filter(event_id=event_id)
+        registrations_qs = registrations_qs.filter(event_id=event_id)
     if department_id:
-        registrations = registrations.filter(department_id=department_id)
+        registrations_qs = registrations_qs.filter(department_id=department_id)
     if year:
-        registrations = registrations.filter(year_level=year)
+        registrations_qs = registrations_qs.filter(year_level=year)
     if section:
-        registrations = registrations.filter(section__icontains=section)
+        registrations_qs = registrations_qs.filter(section__icontains=section)
     if search:
-        registrations = registrations.filter(
+        registrations_qs = registrations_qs.filter(
             Q(full_name__icontains=search) | Q(email__icontains=search)
         )
 
-    events = Event.objects.all()
-    departments = Department.objects.all()
+    paginator = Paginator(registrations_qs, 25)
+    registrations = paginator.get_page(request.GET.get('page'))
+
+    events = Event.objects.only('id', 'title')
+    departments = Department.objects.only('id', 'code')
 
     return render(request, 'dashboard/registrations.html', {
         'registrations': registrations,
+        'total_count': paginator.count,
         'events': events,
         'departments': departments,
         'filters': {
@@ -162,31 +231,37 @@ def registration_delete(request, pk):
 
 @login_required
 def export_csv(request):
-    registrations = Registration.objects.select_related('event', 'department').all()
+    registrations = Registration.objects.select_related('event', 'department').only(
+        'full_name', 'email', 'year_level', 'section', 'contact_number',
+        'is_attended', 'registered_at', 'event__title', 'department__code',
+    )
 
     event_id = request.GET.get('event')
     if event_id:
         registrations = registrations.filter(event_id=event_id)
-
-    response = HttpResponse(content_type='text/csv')
-    response['Content-Disposition'] = 'attachment; filename="registrations.csv"'
-    response.write('\ufeff')
-
-    writer = csv.writer(response)
-    writer.writerow(['Full Name', 'Email', 'Department', 'Year Level', 'Section', 'Contact', 'Event', 'Attended', 'Registered At'])
 
     def excel_text(value):
         if value in (None, ''):
             return ''
         return f'\t{value}'
 
-    for r in registrations:
-        writer.writerow([
-            r.full_name, r.email or '', r.department.code, r.year_level,
-            r.section, excel_text(r.contact_number), r.event.title,
-            'Yes' if r.is_attended else 'No', excel_text(r.registered_at.strftime('%Y-%m-%d %H:%M'))
+    def row_stream():
+        writer = csv.writer(_Echo())
+        yield '\ufeff'
+        yield writer.writerow([
+            'Full Name', 'Email', 'Department', 'Year Level', 'Section',
+            'Contact', 'Event', 'Attended', 'Registered At',
         ])
+        for r in registrations.iterator(chunk_size=1000):
+            yield writer.writerow([
+                r.full_name, r.email or '', r.department.code, r.year_level,
+                r.section, excel_text(r.contact_number), r.event.title,
+                'Yes' if r.is_attended else 'No',
+                excel_text(r.registered_at.strftime('%Y-%m-%d %H:%M')),
+            ])
 
+    response = StreamingHttpResponse(row_stream(), content_type='text/csv')
+    response['Content-Disposition'] = 'attachment; filename="registrations.csv"'
     return response
 
 
@@ -194,19 +269,35 @@ def export_csv(request):
 
 @login_required
 def attendance_page(request):
-    events = Event.objects.all()
+    events = list(Event.objects.only('id', 'title'))
     event_id = request.GET.get('event')
     registrations = None
     selected_event = None
+    total_count = 0
 
     if event_id:
-        selected_event = get_object_or_404(Event, pk=event_id)
-        registrations = Registration.objects.filter(event=selected_event).select_related('department')
+        try:
+            event_id_int = int(event_id)
+        except (TypeError, ValueError):
+            raise Http404("Event not found")
+        selected_event = next((e for e in events if e.pk == event_id_int), None)
+        if selected_event is None:
+            raise Http404("Event not found")
+
+        registrations_qs = (
+            Registration.objects.filter(event_id=selected_event.pk)
+            .select_related('department')
+            .only('id', 'full_name', 'year_level', 'section', 'is_attended', 'registered_at', 'department__code')
+        )
+        paginator = Paginator(registrations_qs, 25)
+        registrations = paginator.get_page(request.GET.get('page'))
+        total_count = paginator.count
 
     return render(request, 'dashboard/attendance.html', {
         'events': events,
         'registrations': registrations,
         'selected_event': selected_event,
+        'total_count': total_count,
     })
 
 
@@ -219,13 +310,17 @@ def check_in(request):
             code = code.replace('CEMS-REG-', '')
 
         try:
-            registration = Registration.objects.get(registration_code=code)
+            registration = (
+                Registration.objects.select_related('event')
+                .only('id', 'full_name', 'is_attended', 'event__title')
+                .get(registration_code=code)
+            )
             if registration.is_attended:
                 return JsonResponse({'status': 'already', 'name': registration.full_name})
 
             registration.is_attended = True
-            registration.save()
-            Attendance.objects.get_or_create(registration=registration)
+            registration.save(update_fields=['is_attended'])
+            Attendance.objects.bulk_create([Attendance(registration=registration)], ignore_conflicts=True)
             return JsonResponse({'status': 'success', 'name': registration.full_name, 'event': registration.event.title})
         except Registration.DoesNotExist:
             return JsonResponse({'status': 'not_found'})
@@ -236,13 +331,20 @@ def check_in(request):
 @login_required
 def toggle_attendance(request, pk):
     if request.method == 'POST':
-        reg = get_object_or_404(Registration, pk=pk)
+        reg = get_object_or_404(Registration.objects.only('id', 'full_name', 'is_attended'), pk=pk)
         reg.is_attended = not reg.is_attended
-        reg.save()
+        reg.save(update_fields=['is_attended'])
         if reg.is_attended:
-            Attendance.objects.get_or_create(registration=reg)
+            Attendance.objects.bulk_create([Attendance(registration=reg)], ignore_conflicts=True)
         else:
             Attendance.objects.filter(registration=reg).delete()
+
+        if _is_ajax(request):
+            return JsonResponse({
+                'success': True,
+                'is_attended': reg.is_attended,
+                'registration_id': reg.pk,
+            })
         messages.success(request, f"Attendance updated for {reg.full_name}.")
     return redirect(request.META.get('HTTP_REFERER', 'dashboard:attendance'))
 
@@ -251,41 +353,53 @@ def toggle_attendance(request, pk):
 
 @login_required
 def analytics(request):
-    events = Event.objects.annotate(reg_count=Count('registrations')).order_by('-date')
-    dept_stats = Department.objects.annotate(reg_count=Count('registrations')).order_by('-reg_count')
+    events = list(
+        Event.objects.only('id', 'title', 'status', 'date')
+        .annotate(reg_count=Count('registrations'))
+        .order_by('-date')
+    )
+    dept_stats = list(
+        Department.objects.annotate(reg_count=Count('registrations')).order_by('-reg_count')
+    )
+
+    events_asc = list(reversed(events))
+    chart_data = {
+        'event_labels': [e.title[:25] for e in events_asc],
+        'event_counts': [e.reg_count for e in events_asc],
+        'dept_labels': [d.code for d in dept_stats],
+        'dept_counts': [d.reg_count for d in dept_stats],
+    }
 
     return render(request, 'dashboard/analytics.html', {
         'events': events,
         'dept_stats': dept_stats,
+        'chart_data': chart_data,
     })
 
 
 @login_required
 def analytics_data(request):
-    from registrations.models import Registration
+    events = list(
+        Event.objects.only('id', 'title', 'date')
+        .annotate(reg_count=Count('registrations'))
+        .order_by('date')
+    )
+    departments = list(
+        Department.objects.only('id', 'code')
+        .annotate(reg_count=Count('registrations'))
+        .order_by('-reg_count')
+    )
 
-    events = Event.objects.annotate(reg_count=Count('registrations')).order_by('date')
-    departments = Department.objects.annotate(reg_count=Count('registrations')).order_by('-reg_count')
-
-    # Build per-event, per-department matrix for stacked bar chart
-    event_ids = [e.id for e in events]
-    dept_event_matrix = []
-    for dept in departments:
-        counts = []
-        for event in events:
-            count = Registration.objects.filter(event=event, department=dept).count()
-            counts.append(count)
-        dept_event_matrix.append({
-            'label': dept.code,
-            'data': counts,
-        })
+    event_counts = [e.reg_count for e in events]
+    dept_counts = [d.reg_count for d in departments]
 
     return JsonResponse({
         'event_labels': [e.title[:25] for e in events],
-        'event_data': [e.reg_count for e in events],
+        'event_data': event_counts,
+        'event_counts': event_counts,
         'dept_labels': [d.code for d in departments],
-        'dept_data': [d.reg_count for d in departments],
-        'dept_event_matrix': dept_event_matrix,
+        'dept_data': dept_counts,
+        'dept_counts': dept_counts,
     })
 
 
@@ -306,11 +420,22 @@ def announcements(request):
             Announcement.objects.filter(pk=request.POST.get('pk')).delete()
             messages.success(request, 'Announcement deleted!')
         elif action == 'toggle':
-            ann = get_object_or_404(Announcement, pk=request.POST.get('pk'))
+            ann = get_object_or_404(Announcement.objects.only('id', 'is_active'), pk=request.POST.get('pk'))
             ann.is_active = not ann.is_active
-            ann.save()
+            ann.save(update_fields=['is_active'])
+            if _is_ajax(request):
+                return JsonResponse({
+                    'success': True,
+                    'is_active': ann.is_active,
+                    'announcement_id': ann.pk,
+                })
             messages.success(request, f'Announcement {"activated" if ann.is_active else "deactivated"}!')
         return redirect('dashboard:announcements')
 
-    all_announcements = Announcement.objects.all()
-    return render(request, 'dashboard/announcements.html', {'announcements': all_announcements})
+    announcements_qs = Announcement.objects.all()
+    paginator = Paginator(announcements_qs, 25)
+    all_announcements = paginator.get_page(request.GET.get('page'))
+    return render(request, 'dashboard/announcements.html', {
+        'announcements': all_announcements,
+        'total_count': paginator.count,
+    })

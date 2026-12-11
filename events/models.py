@@ -37,6 +37,10 @@ class Event(models.Model):
 
     class Meta:
         ordering = ['-date', '-time']
+        indexes = [
+            models.Index(fields=['is_active', 'status', '-date', '-time'], name='event_active_status_date_idx'),
+            models.Index(fields=['-created_at'], name='event_created_at_idx'),
+        ]
 
     def __str__(self):
         return self.title
@@ -52,6 +56,8 @@ class Event(models.Model):
 
     @property
     def registration_count(self):
+        if hasattr(self, '_reg_count'):
+            return self._reg_count
         return self.registrations.count()
 
     @property

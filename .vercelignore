@@ -1,0 +1,17 @@
+# Local database and environment secrets
+db.sqlite3
+.env
+.env.*
+
+# Python bytecode and caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Local tooling and VCS
+.git/
+.venv/
+venv/
+.DS_Store
+Thumbs.db

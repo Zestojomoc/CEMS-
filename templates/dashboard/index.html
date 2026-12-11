@@ -2,6 +2,9 @@
 {% load humanize %}
 {% block title %}Dashboard{% endblock %}
 {% block page_title %}Dashboard{% endblock %}
+{% block extra_head %}
+<script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+{% endblock %}
 
 {% block content %}
 <div class="fade-in">
@@ -79,7 +82,7 @@
 {% block extra_js %}
 <script>
 document.addEventListener('DOMContentLoaded', function() {
-    const labels = [{% for e in events_with_counts %}"{{ e.title|truncatewords:3 }}"{% if not forloop.last %},{% endif %}{% endfor %}];
+    const labels = [{% for e in events_with_counts %}"{{ e.title|truncatewords:3|escapejs }}"{% if not forloop.last %},{% endif %}{% endfor %}];
     const totals = [{% for e in events_with_counts %}{{ e.reg_count }}{% if not forloop.last %},{% endif %}{% endfor %}];
     const eventPalette = [
         { base: '#2563eb', hover: '#1d4ed8' },

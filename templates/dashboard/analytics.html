@@ -1,6 +1,9 @@
 {% extends "dashboard/base_admin.html" %}
 {% block title %}Analytics{% endblock %}
 {% block page_title %}Analytics{% endblock %}
+{% block extra_head %}
+<script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+{% endblock %}
 
 {% block content %}
 <div class="fade-in">
@@ -66,10 +69,28 @@
 {% endblock %}
 
 {% block extra_js %}
+{% if chart_data %}{{ chart_data|json_script:"analytics-chart-data" }}{% endif %}
 <script>
 document.addEventListener('DOMContentLoaded', async function() {
-    const res = await fetch('{% url "dashboard:analytics_data" %}');
-    const data = await res.json();
+    let data = null;
+    const embedded = document.getElementById('analytics-chart-data');
+    if (embedded) {
+        try {
+            data = JSON.parse(embedded.textContent);
+        } catch (e) {
+            data = null;
+        }
+    }
+    if (!data) {
+        const res = await fetch('{% url "dashboard:analytics_data" %}');
+        data = await res.json();
+    }
+
+    const eventLabels = data.event_labels || [];
+    const eventValues = data.event_counts ?? data.event_data ?? [];
+    const deptLabels = data.dept_labels || [];
+    const deptValues = data.dept_counts ?? data.dept_data ?? [];
+
     const eventPalette = [
         { base: '#2563eb', hover: '#1d4ed8' },
         { base: '#f97316', hover: '#ea580c' },
@@ -82,8 +103,8 @@ document.addEventListener('DOMContentLoaded', async function() {
         { base: '#0d9488', hover: '#0f766e' },
         { base: '#ca8a04', hover: '#a16207' },
     ];
-    const eventBarColors = data.event_labels.map((_, index) => eventPalette[index % eventPalette.length].base);
-    const eventBarHoverColors = data.event_labels.map((_, index) => eventPalette[index % eventPalette.length].hover);
+    const eventBarColors = eventLabels.map((_, index) => eventPalette[index % eventPalette.length].base);
+    const eventBarHoverColors = eventLabels.map((_, index) => eventPalette[index % eventPalette.length].hover);
 
     const deptColorMap = {
         COE: { base: '#2563eb', hover: '#1d4ed8' },
@@ -107,10 +128,10 @@ document.addEventListener('DOMContentLoaded', async function() {
     new Chart(document.getElementById('eventBarChart'), {
         type: 'bar',
         data: {
-            labels: data.event_labels,
+            labels: eventLabels,
             datasets: [{
                 label: 'Registrations',
-                data: data.event_data,
+                data: eventValues,
                 backgroundColor: eventBarColors,
                 hoverBackgroundColor: eventBarHoverColors,
                 borderRadius: 8,
@@ -148,15 +169,15 @@ document.addEventListener('DOMContentLoaded', async function() {
         }
     });
 
-    const sliceColors = data.dept_labels.map((label, index) => resolveDeptColor(label, index).base);
-    const sliceHoverColors = data.dept_labels.map((label, index) => resolveDeptColor(label, index).hover);
+    const sliceColors = deptLabels.map((label, index) => resolveDeptColor(label, index).base);
+    const sliceHoverColors = deptLabels.map((label, index) => resolveDeptColor(label, index).hover);
 
     new Chart(document.getElementById('deptPieChart'), {
         type: 'doughnut',
         data: {
-            labels: data.dept_labels,
+            labels: deptLabels,
             datasets: [{
-                data: data.dept_data,
+                data: deptValues,
                 backgroundColor: sliceColors,
                 hoverBackgroundColor: sliceHoverColors,
                 borderWidth: 2,

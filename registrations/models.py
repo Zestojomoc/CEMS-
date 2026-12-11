@@ -26,6 +26,13 @@ class Registration(models.Model):
     class Meta:
         ordering = ['-registered_at']
         unique_together = ('event', 'full_name', 'department', 'year_level', 'section')
+        indexes = [
+            models.Index(fields=['-registered_at'], name='reg_registered_at_idx'),
+            models.Index(fields=['event', '-registered_at'], name='reg_event_reg_at_idx'),
+            models.Index(fields=['event', 'department'], name='reg_event_dept_idx'),
+            models.Index(fields=['is_attended'], name='reg_is_attended_idx'),
+            models.Index(fields=['year_level'], name='reg_year_level_idx'),
+        ]
 
     def __str__(self):
         return f"{self.full_name} - {self.event.title}"

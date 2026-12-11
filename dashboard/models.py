@@ -10,6 +10,9 @@ class Announcement(models.Model):
 
     class Meta:
         ordering = ['-created_at']
+        indexes = [
+            models.Index(fields=['is_active', '-created_at'], name='ann_active_created_idx'),
+        ]
 
     def __str__(self):
         return self.title

@@ -40,7 +40,7 @@
         <div class="bg-white rounded-2xl shadow-md card-hover overflow-hidden border border-gray-100 fade-in">
             <div class="h-44 bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center relative">
                 {% if event.image %}
-                <img src="{{ event.image.url }}" class="w-full h-full object-cover" alt="{{ event.title }}">
+                <img src="{{ event.image.url }}" class="w-full h-full object-cover" alt="{{ event.title }}" loading="lazy" decoding="async">
                 {% else %}
                 <svg class="w-12 h-12 text-white/60" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
                 {% endif %}
@@ -64,10 +64,12 @@
                         {{ event.location }}
                     </div>
                     {% if event.participant_limit > 0 %}
+                    {% with spots=event.spots_left %}
                     <div class="flex items-center gap-2">
                         <svg class="w-4 h-4 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-                        {{ event.spots_left }} spot{{ event.spots_left|pluralize }} left
+                        {{ spots }} spot{{ spots|pluralize }} left
                     </div>
+                    {% endwith %}
                     {% endif %}
                 </div>
                 <a href="{% url 'events:event_detail' event.pk %}" class="block text-center px-4 py-2.5 bg-blue-600 text-white rounded-xl hover:bg-blue-700 font-medium transition shadow-sm">
@@ -77,6 +79,7 @@
         </div>
         {% endfor %}
     </div>
+    {% include "includes/pagination.html" with page_obj=events %}
     {% else %}
     <div class="text-center py-20">
         <div class="w-20 h-20 bg-blue-50 rounded-2xl flex items-center justify-center mx-auto mb-4">

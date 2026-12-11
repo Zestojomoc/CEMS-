@@ -82,7 +82,9 @@
                 <label for="is_active" class="text-sm font-medium text-gray-700">Active (visible to students)</label>
             </div>
             <div class="flex gap-3 pt-2">
-                <button type="submit" class="px-6 py-2.5 bg-blue-600 text-white rounded-xl hover:bg-blue-700 font-medium transition shadow-sm">
+                <button type="submit"
+                        data-loading-text="{% if event %}Updating...{% else %}Creating...{% endif %}"
+                        class="px-6 py-2.5 bg-blue-600 text-white rounded-xl hover:bg-blue-700 font-medium transition shadow-sm">
                     {% if event %}Update Event{% else %}Create Event{% endif %}
                 </button>
                 <a href="{% url 'dashboard:manage_events' %}" class="px-6 py-2.5 bg-gray-100 text-gray-700 rounded-xl hover:bg-gray-200 font-medium transition">Cancel</a>

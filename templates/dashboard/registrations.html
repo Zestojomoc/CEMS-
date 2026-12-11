@@ -3,14 +3,16 @@
 {% block page_title %}Registrations{% endblock %}
 
 {% block content %}
-<div class="fade-in" x-data="{ showFilters: true }">
+<div class="fade-in" x-data="{ showFilters: true, deleteTarget: null }">
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
         <div class="flex items-center gap-3">
             <button @click="showFilters = !showFilters" class="px-3 py-2 bg-white border border-gray-200 rounded-xl text-sm font-medium hover:bg-gray-50 transition flex items-center gap-2">
                 <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/></svg>
                 Filters
             </button>
-            <span class="text-sm text-gray-400">{{ registrations|length }} result{{ registrations|length|pluralize }}</span>
+            <span class="text-sm text-gray-400">
+                {% if registrations.paginator %}{{ registrations.paginator.count }} result{{ registrations.paginator.count|pluralize }}{% else %}{{ registrations|length }} result{{ registrations|length|pluralize }}{% endif %}
+            </span>
         </div>
         <a href="{% url 'dashboard:export_csv' %}{% if filters.event %}?event={{ filters.event }}{% endif %}"
            class="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-xl hover:bg-blue-700 font-medium transition text-sm shadow-sm">
@@ -52,7 +54,7 @@
                 </select>
             </div>
             <div class="flex items-end">
-                <button type="submit" class="w-full py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium transition text-sm">Apply</button>
+                <button type="submit" data-loading-text="Filtering..." class="w-full py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium transition text-sm">Apply</button>
             </div>
         </form>
     </div>
@@ -84,31 +86,23 @@
                         <td class="px-5 py-3 text-center text-gray-600 text-sm">{{ reg.year_level }}</td>
                         <td class="px-5 py-3 text-center text-gray-600 text-sm">{{ reg.section }}</td>
                         <td class="px-5 py-3 text-center">
-                            <form method="POST" action="{% url 'dashboard:toggle_attendance' reg.pk %}">
+                            <form method="POST" action="{% url 'dashboard:toggle_attendance' reg.pk %}" data-ajax-toggle="attendance-icon">
                                 {% csrf_token %}
-                                <button type="submit" title="Toggle attendance"
+                                <button type="submit" title="Toggle attendance" aria-pressed="{% if reg.is_attended %}true{% else %}false{% endif %}"
                                         class="{% if reg.is_attended %}text-blue-600{% else %}text-gray-300{% endif %} hover:scale-110 transition">
                                     <svg class="w-5 h-5" fill="{% if reg.is_attended %}currentColor{% else %}none{% endif %}" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                                 </button>
                             </form>
                         </td>
-                        <td class="px-5 py-3 text-right" x-data="{ confirmDel: false }">
-                            <button @click="confirmDel = true" class="p-1.5 rounded-lg hover:bg-red-50 text-red-400 hover:text-red-600 transition">
+                        <td class="px-5 py-3 text-right">
+                            <button type="button"
+                                    data-name="{{ reg.full_name }}"
+                                    data-event="{{ reg.event.title }}"
+                                    data-url="{% url 'dashboard:registration_delete' reg.pk %}"
+                                    @click="deleteTarget = { name: $el.dataset.name, event: $el.dataset.event, url: $el.dataset.url }"
+                                    class="p-1.5 rounded-lg hover:bg-red-50 text-red-400 hover:text-red-600 transition" title="Delete">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
                             </button>
-                            <div x-show="confirmDel" class="fixed inset-0 z-[60] flex items-center justify-center bg-black/40" x-transition>
-                                <div class="bg-white rounded-2xl p-6 shadow-2xl max-w-sm mx-4" @click.away="confirmDel = false">
-                                    <h3 class="text-lg font-bold text-gray-900 mb-2">Delete Registration?</h3>
-                                    <p class="text-sm text-gray-500 mb-5">Remove "<strong>{{ reg.full_name }}</strong>" from {{ reg.event.title }}?</p>
-                                    <div class="flex gap-3">
-                                        <button @click="confirmDel = false" class="flex-1 py-2 bg-gray-100 text-gray-700 rounded-xl hover:bg-gray-200 font-medium text-sm">Cancel</button>
-                                        <form method="POST" action="{% url 'dashboard:registration_delete' reg.pk %}" class="flex-1">
-                                            {% csrf_token %}
-                                            <button type="submit" class="w-full py-2 bg-red-600 text-white rounded-xl hover:bg-red-700 font-medium text-sm">Delete</button>
-                                        </form>
-                                    </div>
-                                </div>
-                            </div>
                         </td>
                     </tr>
                     {% endfor %}
@@ -116,6 +110,7 @@
             </table>
         </div>
     </div>
+    {% include "includes/pagination.html" with page_obj=registrations %}
     {% else %}
     <div class="text-center py-16 bg-white rounded-2xl shadow-sm border border-gray-100">
         <div class="w-16 h-16 bg-gray-50 rounded-2xl flex items-center justify-center mx-auto mb-4">
@@ -125,5 +120,20 @@
         <p class="text-sm text-gray-400">Try adjusting your filters.</p>
     </div>
     {% endif %}
+
+    <!-- Shared Delete Confirmation Modal -->
+    <div x-show="deleteTarget" x-cloak class="fixed inset-0 z-[60] flex items-center justify-center bg-black/40" x-transition @keydown.escape.window="deleteTarget = null">
+        <div class="bg-white rounded-2xl p-6 shadow-2xl max-w-sm w-full mx-4" @click.away="deleteTarget = null">
+            <h3 class="text-lg font-bold text-gray-900 mb-2">Delete Registration?</h3>
+            <p class="text-sm text-gray-500 mb-5">Remove "<strong x-text="deleteTarget?.name"></strong>" from <span x-text="deleteTarget?.event"></span>?</p>
+            <div class="flex gap-3">
+                <button type="button" @click="deleteTarget = null" class="flex-1 py-2 bg-gray-100 text-gray-700 rounded-xl hover:bg-gray-200 font-medium text-sm">Cancel</button>
+                <form method="POST" :action="deleteTarget?.url" class="flex-1">
+                    {% csrf_token %}
+                    <button type="submit" data-loading-text="Deleting..." class="w-full py-2 bg-red-600 text-white rounded-xl hover:bg-red-700 font-medium text-sm">Delete</button>
+                </form>
+            </div>
+        </div>
+    </div>
 </div>
 {% endblock %}

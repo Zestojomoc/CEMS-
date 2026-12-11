@@ -1,3 +1,4 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -5,28 +6,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}CEMS{% endblock %} | College Event Management System</title>
     <meta name="description" content="{% block meta_desc %}College Event Management System - Browse and register for college events{% endblock %}">
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
-                }
-            }
-        }
-    </script>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net">
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
-    <style>
-        body { font-family: 'Inter', system-ui, sans-serif; }
-        .gradient-hero { background: linear-gradient(135deg, #1e1b4b 0%, #1d4ed8 40%, #2563eb 70%, #60a5fa 100%); }
-        .card-hover { transition: all 0.3s cubic-bezier(.4,0,.2,1); }
-        .card-hover:hover { transform: translateY(-4px); box-shadow: 0 20px 40px rgba(0,0,0,0.1); }
-        .glass { background: rgba(255,255,255,0.08); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.15); }
-        .fade-in { animation: fadeIn 0.5s ease-out; }
-        @keyframes fadeIn { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
-    </style>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/tailwind.min.css' %}">
+    <link rel="stylesheet" href="{% static 'css/custom.css' %}">
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.8/dist/cdn.min.js"></script>
+    <script defer src="{% static 'js/ux.js' %}"></script>
     {% block extra_head %}{% endblock %}
 </head>
 <body class="bg-gray-50 text-gray-800 min-h-screen flex flex-col">
@@ -47,23 +34,23 @@
                 <div class="hidden md:flex items-center gap-1">
                     <a href="{% url 'events:home' %}" class="px-4 py-2 rounded-lg text-gray-600 hover:text-blue-700 hover:bg-blue-50 font-medium transition">Home</a>
                     <a href="{% url 'events:event_list' %}" class="px-4 py-2 rounded-lg text-gray-600 hover:text-blue-700 hover:bg-blue-50 font-medium transition">Events</a>
-                    <a href="{% url 'accounts:login' %}" class="ml-2 px-5 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium transition shadow-md shadow-blue-200 hover:shadow-blue-300">Admin</a>
+                    <a href="{% if user.is_authenticated and user.is_staff %}{% url 'dashboard:index' %}{% else %}{% url 'accounts:login' %}{% endif %}" class="ml-2 px-5 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium transition shadow-md shadow-blue-200 hover:shadow-blue-300">Admin</a>
                 </div>
 
                 <!-- Mobile Menu Button -->
                 <button @click="open = !open" class="md:hidden p-2 rounded-lg hover:bg-gray-100 transition">
                     <svg class="w-6 h-6 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path x-show="!open" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
-                        <path x-show="open" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                        <path x-show="open" x-cloak stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
                     </svg>
                 </button>
             </div>
 
             <!-- Mobile Menu -->
-            <div x-show="open" x-transition class="md:hidden pb-4 space-y-1">
+            <div x-show="open" x-cloak x-transition class="md:hidden pb-4 space-y-1">
                 <a href="{% url 'events:home' %}" class="block px-4 py-2 rounded-lg text-gray-600 hover:text-blue-700 hover:bg-blue-50 font-medium">Home</a>
                 <a href="{% url 'events:event_list' %}" class="block px-4 py-2 rounded-lg text-gray-600 hover:text-blue-700 hover:bg-blue-50 font-medium">Events</a>
-                <a href="{% url 'accounts:login' %}" class="block px-4 py-2 rounded-lg bg-blue-600 text-white hover:bg-blue-700 font-medium text-center mt-2">Admin Login</a>
+                <a href="{% if user.is_authenticated and user.is_staff %}{% url 'dashboard:index' %}{% else %}{% url 'accounts:login' %}{% endif %}" class="block px-4 py-2 rounded-lg bg-blue-600 text-white hover:bg-blue-700 font-medium text-center mt-2">{% if user.is_authenticated and user.is_staff %}Admin Dashboard{% else %}Admin Login{% endif %}</a>
             </div>
         </div>
     </nav>
@@ -110,7 +97,7 @@
                     <ul class="space-y-2 text-sm">
                         <li><a href="{% url 'events:home' %}" class="hover:text-blue-400 transition">Home</a></li>
                         <li><a href="{% url 'events:event_list' %}" class="hover:text-blue-400 transition">Events</a></li>
-                        <li><a href="{% url 'accounts:login' %}" class="hover:text-blue-400 transition">Admin Login</a></li>
+                        <li><a href="{% if user.is_authenticated and user.is_staff %}{% url 'dashboard:index' %}{% else %}{% url 'accounts:login' %}{% endif %}" class="hover:text-blue-400 transition">{% if user.is_authenticated and user.is_staff %}Admin Dashboard{% else %}Admin Login{% endif %}</a></li>
                     </ul>
                 </div>
                 <div>
